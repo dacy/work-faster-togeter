@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Assistant — Animated Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #242836;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa7;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --green: #00b894;
+    --green-glow: rgba(0, 184, 148, 0.25);
+    --orange: #fdcb6e;
+    --teams-purple: #5b5fc7;
+    --jira-blue: #2684ff;
+    --confluence-blue: #1868db;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ── Scene Container ── */
+  .scene-container {
+    width: 1100px;
+    height: 680px;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(108, 92, 231, 0.08);
+  }
+
+  /* ── Scenes ── */
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+  }
+  .scene.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  /* ── Scene 1: Jira Board ── */
+  .jira-board {
+    background: #1a1d27;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .jira-topbar {
+    background: var(--surface-2);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .jira-logo {
+    width: 28px; height: 28px;
+    background: var(--jira-blue);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: white;
+  }
+  .jira-topbar-title { font-weight: 600; font-size: 15px; }
+  .jira-topbar-path { color: var(--text-dim); font-size: 13px; margin-left: auto; }
+
+  .jira-content { display: flex; flex: 1; overflow: hidden; }
+
+  .jira-sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+  }
+  .jira-sidebar-item {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    cursor: default;
+  }
+  .jira-sidebar-item.active {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .jira-sidebar-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 16px 12px 8px;
+    opacity: 0.6;
+  }
+
+  .jira-main { flex: 1; padding: 24px 32px; overflow-y: auto; }
+  .jira-ticket-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .jira-ticket-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--jira-blue);
+    background: rgba(38, 132, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .jira-ticket-title { font-size: 22px; font-weight: 700; }
+  .jira-ticket-meta {
+    display: flex; gap: 24px; margin-bottom: 24px;
+    font-size: 13px; color: var(--text-dim);
+  }
+  .jira-meta-item { display: flex; align-items: center; gap: 6px; }
+  .jira-status {
+    background: var(--jira-blue);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .jira-desc-label { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text-dim); }
+  .jira-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.85;
+  }
+  .jira-desc code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  /* ── Scene 2: Teams Notification ── */
+  .teams-scene {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .teams-notification {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px var(--accent-glow);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .teams-notification.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .teams-notif-header {
+    background: var(--teams-purple);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .teams-icon {
+    width: 24px; height: 24px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .teams-notif-header-text { font-size: 13px; font-weight: 600; }
+
+  .teams-notif-body { padding: 20px; }
+  .teams-notif-sender {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .ai-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .ai-avatar-pulse {
+    animation: pulse-ring 2s ease infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), 0 0 20px var(--accent-glow); }
+    50% { box-shadow: 0 0 0 8px transparent, 0 0 30px var(--accent-glow); }
+  }
+  .sender-name { font-weight: 600; font-size: 14px; }
+  .sender-tag { font-size: 11px; color: var(--accent); background: rgba(108,92,231,0.15); padding: 2px 8px; border-radius: 10px; }
+  .sender-time { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+
+  .teams-message {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    opacity: 0.9;
+  }
+  .teams-message .highlight {
+    color: var(--green);
+    font-weight: 600;
+  }
+  .teams-message .ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(24, 104, 219, 0.15);
+    color: #74b9ff;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .teams-actions {
+    display: flex; gap: 10px; margin-top: 16px;
+  }
+  .teams-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .teams-btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .teams-btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Scene 3: Chat Interaction ── */
+  .chat-scene {
+    background: var(--bg);
+    display: flex;
+    height: 100%;
+  }
+  .chat-sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+  }
+  .chat-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .chat-sidebar-title { font-weight: 700; font-size: 16px; }
+  .chat-contact {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: 10px; margin-bottom: 4px;
+  }
+  .chat-contact.active { background: var(--surface-2); }
+  .chat-contact-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+  }
+  .chat-contact-info { flex: 1; }
+  .chat-contact-name { font-size: 13px; font-weight: 500; }
+  .chat-contact-preview { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .chat-unread {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .chat-main { flex: 1; display: flex; flex-direction: column; }
+  .chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-header-name { font-weight: 600; font-size: 15px; }
+  .chat-header-status { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 6px; }
+  .chat-header-status::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .chat-msg {
+    max-width: 75%;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chat-msg.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .chat-msg.ai { align-self: flex-start; }
+  .chat-msg.user { align-self: flex-end; }
+
+  .chat-msg-bubble {
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .chat-msg.ai .chat-msg-bubble {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .chat-msg.user .chat-msg-bubble {
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg-sender {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .typing-indicator {
+    display: flex; gap: 5px; padding: 14px 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-dim);
+    animation: typing-bounce 1.4s ease infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-input-bar {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-input {
+    flex: 1; background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .confluence-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .confluence-card-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .confluence-icon {
+    width: 22px; height: 22px;
+    background: var(--confluence-blue);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .confluence-card-title {
+    font-size: 13px; font-weight: 600;
+    color: #74b9ff;
+  }
+  .confluence-card-meta {
+    font-size: 11px; color: var(--text-dim);
+  }
+
+  /* ── Scene 4: Knowledge Captured ── */
+  .capture-scene {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .capture-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 560px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .capture-card.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .capture-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #55efc4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 30px var(--green-glow);
+  }
+  .capture-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .capture-subtitle { font-size: 14px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.5; }
+
+  .capture-stats {
+    display: flex; gap: 20px;
+  }
+  .capture-stat {
+    flex: 1;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .capture-stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .capture-stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .capture-flow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    transition: all 0.6s ease 0.4s;
+  }
+  .capture-flow.show { opacity: 1; }
+
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .flow-node-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    opacity: 0.6;
+  }
+
+  /* ── Progress Bar ── */
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s ease;
+    z-index: 100;
+  }
+
+  /* ── Scene Label ── */
+  .scene-label {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: 100;
+  }
+  .scene-label.show { opacity: 1; }
+
+  /* ── Navigation Controls ── */
+  .nav-controls {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .nav-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .nav-btn.primary:hover:not(:disabled) { background: #5a4bd6; border-color: #5a4bd6; }
+  .nav-dots { display: flex; gap: 8px; padding: 0 8px; }
+  .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: all 0.3s ease; cursor: pointer; }
+  .nav-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  .nav-dot.done { background: var(--green); }
+  .nav-scene-label { font-size: 12px; color: var(--text-dim); min-width: 60px; text-align: center; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="scene-label" id="sceneLabel"></div>
+
+<div class="scene-container">
+
+  <!-- SCENE 1: Jira Ticket -->
+  <div class="scene active" id="scene1">
+    <div class="jira-board">
+      <div class="jira-topbar">
+        <div class="jira-logo">J</div>
+        <div class="jira-topbar-title">Jira Software</div>
+        <div class="jira-topbar-path">Platform Team / Sprint 24</div>
+      </div>
+      <div class="jira-content">
+        <div class="jira-sidebar">
+          <div class="jira-sidebar-label">Planning</div>
+          <div class="jira-sidebar-item">Backlog</div>
+          <div class="jira-sidebar-item active">Active Sprint</div>
+          <div class="jira-sidebar-item">Board</div>
+          <div class="jira-sidebar-label">Development</div>
+          <div class="jira-sidebar-item">Code</div>
+          <div class="jira-sidebar-item">Releases</div>
+        </div>
+        <div class="jira-main">
+          <div class="jira-ticket-header">
+            <div class="jira-ticket-key">PLAT-1847</div>
+            <div class="jira-ticket-title">Implement API rate limiting middleware</div>
+          </div>
+          <div class="jira-ticket-meta">
+            <div class="jira-meta-item"><span class="jira-status">In Progress</span></div>
+            <div class="jira-meta-item">Assignee: <strong>Sarah Chen</strong></div>
+            <div class="jira-meta-item">Sprint 24</div>
+            <div class="jira-meta-item">Story Points: 8</div>
+          </div>
+          <div class="jira-desc-label">Description</div>
+          <div class="jira-desc">
+            Implement a rate limiting middleware for our public-facing APIs. The solution needs to support <code>sliding window</code> counters with configurable thresholds per endpoint. Must integrate with our existing Redis cluster for distributed state management.<br><br>
+            Requirements:<br>
+            — Support per-user and per-IP rate limits<br>
+            — Configurable via environment variables<br>
+            — Return standard <code>429 Too Many Requests</code> with <code>Retry-After</code> header<br>
+            — Dashboard metrics via Prometheus
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: Teams Notification -->
+  <div class="scene" id="scene2">
+    <div class="teams-scene">
+      <div class="teams-notification" id="teamsNotif">
+        <div class="teams-notif-header">
+          <div class="teams-icon">T</div>
+          <div class="teams-notif-header-text">Microsoft Teams — New Message</div>
+        </div>
+        <div class="teams-notif-body">
+          <div class="teams-notif-sender">
+            <div class="ai-avatar ai-avatar-pulse">🧠</div>
+            <div>
+              <div class="sender-name">Knowledge Assistant</div>
+              <div class="sender-tag">AI Agent</div>
+            </div>
+            <div class="sender-time">Just now</div>
+          </div>
+          <div class="teams-message">
+            Hey Sarah! 👋 I noticed you're working on <span class="highlight">API rate limiting</span> in <span class="ref">PLAT-1847</span>.<br><br>
+            The <span class="highlight">Commerce team</span> built a similar solution 3 months ago using a sliding window pattern with Redis. Their approach reduced API abuse by 94%.<br><br>
+            Want me to share their implementation details?
+          </div>
+          <div class="teams-actions">
+            <button class="teams-btn teams-btn-primary">Yes, show me →</button>
+            <button class="teams-btn teams-btn-secondary">Remind me later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Chat Interaction -->
+  <div class="scene" id="scene3">
+    <div class="chat-scene">
+      <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+          <div class="ai-avatar" style="width:32px;height:32px;font-size:14px;">🧠</div>
+          <div class="chat-sidebar-title">Teams Chat</div>
+        </div>
+        <div class="chat-contact active">
+          <div class="chat-contact-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe); color: white;">🧠</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Knowledge Assistant</div>
+            <div class="chat-contact-preview">Typing...</div>
+          </div>
+          <div class="chat-unread">2</div>
+        </div>
+        <div class="chat-contact">
+          <div class="chat-contact-avatar" style="background: #2d3436; color: white;">MK</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Mike Kumar</div>
+            <div class="chat-contact-preview">PR looks good 👍</div>
+          </div>
+        </div>
+        <div class="chat-contact">
+          <div class="chat-contact-avatar" style="background: #636e72; color: white;">JL</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Jenny Liu</div>
+            <div class="chat-contact-preview">Stand-up at 10?</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="ai-avatar" style="width:34px;height:34px;font-size:14px;">🧠</div>
+          <div>
+            <div class="chat-header-name">Knowledge Assistant</div>
+            <div class="chat-header-status">Online</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <!-- Messages injected by JS -->
+        </div>
+        <div class="chat-input-bar">
+          <div class="chat-input" id="chatInput">Type a message...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Knowledge Captured -->
+  <div class="scene" id="scene4">
+    <div class="capture-scene">
+      <div class="capture-flow" id="captureFlow">
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background: var(--jira-blue); color: white;">J</div>
+          Jira detects task
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background: var(--accent); color: white;">🧠</div>
+          AI matches knowledge
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background: var(--teams-purple); color: white;">T</div>
+          Proactive outreach
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon" style="background: var(--green); color: white;">✓</div>
+          Knowledge grows
+        </div>
+      </div>
+      <div class="capture-card" id="captureCard">
+        <div class="capture-icon">✓</div>
+        <div class="capture-title">Knowledge Captured & Reused</div>
+        <div class="capture-subtitle">
+          Sarah saved ~3 days of implementation time by reusing the Commerce team's rate limiting pattern. The interaction is now part of the knowledge base for future teams.
+        </div>
+        <div class="capture-stats">
+          <div class="capture-stat">
+            <div class="capture-stat-number">3d</div>
+            <div class="capture-stat-label">Time Saved</div>
+          </div>
+          <div class="capture-stat">
+            <div class="capture-stat-number">94%</div>
+            <div class="capture-stat-label">Solution Reuse</div>
+          </div>
+          <div class="capture-stat">
+            <div class="capture-stat-number">+1</div>
+            <div class="capture-stat-label">KB Article</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" onclick="goToPrev()" disabled>← Prev</button>
+  <div class="nav-dots">
+    <div class="nav-dot active" id="dot0" onclick="goToScene(0)"></div>
+    <div class="nav-dot" id="dot1" onclick="goToScene(1)"></div>
+    <div class="nav-dot" id="dot2" onclick="goToScene(2)"></div>
+    <div class="nav-dot" id="dot3" onclick="goToScene(3)"></div>
+  </div>
+  <div class="nav-scene-label" id="navLabel">1 / 4</div>
+  <button class="nav-btn primary" id="nextBtn" onclick="goToNext()">Next →</button>
+</div>
+
+<script>
+  const scenes = ['scene1', 'scene2', 'scene3', 'scene4'];
+  const labels = [
+    'Scene 1 — Employee works on a Jira ticket',
+    'Scene 2 — AI Assistant proactively reaches out',
+    'Scene 3 — Interactive knowledge exchange',
+    'Scene 4 — Knowledge captured & reused'
+  ];
+
+  const chatScript = [
+    {
+      type: 'ai',
+      sender: 'Knowledge Assistant',
+      html: `Great! Here's what the Commerce team built for <strong style="color:#00b894">COMM-1203</strong>:<br><br>They used a <strong>sliding window counter</strong> with Redis sorted sets. Each request adds a timestamped entry, and they prune expired entries on each check.<br><br><div class="confluence-card"><div class="confluence-card-header"><div class="confluence-icon">C</div><div><div class="confluence-card-title">API Rate Limiting — Architecture Decision Record</div><div class="confluence-card-meta">Commerce Team · Confluence · Updated 3 months ago</div></div></div></div>`,
+      delay: 800
+    },
+    {
+      type: 'user',
+      html: `This is exactly what I need! Did they handle distributed state across multiple pods?`,
+      delay: 2500
+    },
+    { type: 'typing', delay: 1500 },
+    {
+      type: 'ai',
+      sender: 'Knowledge Assistant',
+      html: `Yes! They used Redis Cluster with <strong>hash-based key distribution</strong>. I don't have the full pod-sync details in my knowledge base though.<br><br>Let me connect you with <strong style="color:#fdcb6e">Alex Rivera</strong> from Commerce — he was the tech lead on that implementation. I've pinged him and he's available now.`,
+      delay: 800
+    },
+    {
+      type: 'ai',
+      sender: 'Knowledge Assistant',
+      html: `<div style="background: rgba(108,92,231,0.1); border-radius: 10px; padding: 12px; border-left: 3px solid var(--accent); font-size: 13px;">💡 <strong>After your conversation with Alex, I'll capture the key takeaways so future teams won't need to ask again.</strong></div>`,
+      delay: 1800
+    }
+  ];
+
+  let currentScene = 0;
+  let animating = false;
+  const sceneLabel = document.getElementById('sceneLabel');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const navLabel = document.getElementById('navLabel');
+
+  function setProgress(pct) { progressBar.style.width = pct + '%'; }
+
+  function updateNav() {
+    prevBtn.disabled = currentScene === 0 || animating;
+    nextBtn.disabled = animating;
+    nextBtn.textContent = currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →';
+    navLabel.textContent = (currentScene + 1) + ' / ' + scenes.length;
+    for (let i = 0; i < scenes.length; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'nav-dot';
+      if (i === currentScene) dot.classList.add('active');
+      else if (i < currentScene) dot.classList.add('done');
+    }
+  }
+
+  function showScene(index) {
+    scenes.forEach((id, i) => document.getElementById(id).classList.toggle('active', i === index));
+    sceneLabel.textContent = labels[index];
+    sceneLabel.classList.add('show');
+    setProgress(((index + 1) / scenes.length) * 100);
+  }
+
+  async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function typeText(el, text, speed = 35) {
+    el.textContent = '';
+    for (let char of text) { el.textContent += char; await sleep(speed); }
+  }
+
+  async function runChatScene() {
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = '';
+    for (const msg of chatScript) {
+      await sleep(msg.delay);
+      if (msg.type === 'typing') {
+        const typing = document.createElement('div');
+        typing.className = 'chat-msg ai';
+        typing.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+        typing.classList.add('show');
+        container.appendChild(typing);
+        container.scrollTop = container.scrollHeight;
+        await sleep(1500);
+        container.removeChild(typing);
+        continue;
+      }
+      const div = document.createElement('div');
+      div.className = `chat-msg ${msg.type}`;
+      if (msg.type === 'ai') {
+        div.innerHTML = `<div class="chat-msg-sender">${msg.sender}</div><div class="chat-msg-bubble">${msg.html}</div>`;
+      } else if (msg.type === 'user') {
+        const inputEl = document.getElementById('chatInput');
+        await typeText(inputEl, msg.html.replace(/<[^>]*>/g, ''), 30);
+        await sleep(400);
+        inputEl.textContent = 'Type a message...';
+        div.innerHTML = `<div class="chat-msg-bubble">${msg.html}</div>`;
+      }
+      container.appendChild(div);
+      await sleep(50);
+      div.classList.add('show');
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  function resetAllAnimations() {
+    document.getElementById('teamsNotif').classList.remove('show');
+    document.getElementById('captureFlow').classList.remove('show');
+    document.getElementById('captureCard').classList.remove('show');
+    document.getElementById('chatMessages').innerHTML = '';
+  }
+
+  async function animateScene(index) {
+    animating = true;
+    updateNav();
+
+    if (index === 0) {
+      showScene(0);
+    } else if (index === 1) {
+      showScene(1);
+      await sleep(600);
+      document.getElementById('teamsNotif').classList.add('show');
+    } else if (index === 2) {
+      showScene(2);
+      await sleep(500);
+      await runChatScene();
+    } else if (index === 3) {
+      showScene(3);
+      await sleep(400);
+      document.getElementById('captureFlow').classList.add('show');
+      await sleep(800);
+      document.getElementById('captureCard').classList.add('show');
+    }
+
+    animating = false;
+    updateNav();
+  }
+
+  async function goToScene(index) {
+    if (animating || index === currentScene) return;
+    resetAllAnimations();
+    currentScene = index;
+    await animateScene(currentScene);
+  }
+
+  async function goToNext() {
+    if (animating) return;
+    if (currentScene === scenes.length - 1) {
+      resetAllAnimations(); currentScene = 0; await animateScene(0); return;
+    }
+    resetAllAnimations();
+    currentScene++;
+    await animateScene(currentScene);
+  }
+
+  async function goToPrev() {
+    if (animating || currentScene === 0) return;
+    resetAllAnimations();
+    currentScene--;
+    await animateScene(currentScene);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goToPrev(); }
+  });
+
+  animateScene(0);
+</script>
+</body>
+</html>

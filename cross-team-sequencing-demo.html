@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Team Sequencing — Animated Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #242836;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa7;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --green: #00b894;
+    --green-glow: rgba(0, 184, 148, 0.25);
+    --orange: #fdcb6e;
+    --orange-glow: rgba(253, 203, 110, 0.2);
+    --red: #ff6b6b;
+    --red-glow: rgba(255, 107, 107, 0.2);
+    --blue: #74b9ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .scene-container { width: 1100px; height: 680px; position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 80px rgba(108,92,231,0.08); }
+  .scene { position: absolute; inset: 0; opacity: 0; transform: scale(0.97); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; }
+  .scene.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+  /* ── APP SHELL ── */
+  .app-topbar { background: var(--surface); padding: 12px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--border); }
+  .app-logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), #a29bfe); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .app-title { font-weight: 700; font-size: 15px; }
+  .app-subtitle { color: var(--text-dim); font-size: 13px; margin-left: auto; }
+
+  /* ── PROCESS STRIP ── */
+  .process-strip { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 32px; }
+  .process-strip-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 16px; font-weight: 600; }
+  .process-steps { display: flex; align-items: center; }
+  .step-node { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transform: translateY(8px); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .step-node.show { opacity: 1; transform: translateY(0); }
+  .step-circle { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; border: 2px solid var(--border); background: var(--surface-2); color: var(--text-dim); transition: all 0.4s ease; z-index: 2; }
+  .step-circle.done { background: var(--green); border-color: var(--green); color: white; }
+  .step-circle.current { background: var(--accent); border-color: var(--accent); color: white; box-shadow: 0 0 20px var(--accent-glow); }
+  .step-label { font-size: 11px; font-weight: 500; color: var(--text-dim); text-align: center; max-width: 90px; line-height: 1.3; }
+  .step-label.current-label { color: var(--text); font-weight: 600; }
+  .step-connector { width: 50px; height: 2px; background: var(--border); margin: 0 4px; margin-bottom: 24px; }
+  .step-connector.done-conn { background: var(--green); }
+  .step-connector.active-conn { background: linear-gradient(90deg, var(--green), var(--accent)); }
+
+  /* ── SCENE 1 CONTENT ── */
+  .workflow-app { background: var(--bg); display: flex; flex-direction: column; height: 100%; }
+  .workflow-main { flex: 1; padding: 24px 32px; overflow-y: auto; }
+  .current-stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .stage-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .stage-badge { padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(108,92,231,0.15); color: var(--accent); }
+  .stage-title { font-size: 18px; font-weight: 700; }
+  .deliverable-checklist { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; opacity: 0; transform: translateX(-8px); transition: all 0.3s ease; }
+  .check-row.show { opacity: 1; transform: translateX(0); }
+  .check-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .check-box.checked { background: var(--green); border-color: var(--green); color: white; }
+  .check-box.unchecked { border-color: var(--orange); }
+  .check-label.dim { color: var(--text-dim); }
+  .link-input { display: flex; align-items: center; gap: 10px; margin-top: 16px; opacity: 0; transition: opacity 0.4s ease; }
+  .link-input.show { opacity: 1; }
+  .link-field { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--blue); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+  .submit-btn { padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; background: var(--accent); color: white; opacity: 0; transition: opacity 0.4s ease; }
+  .submit-btn.show { opacity: 1; }
+
+  /* ── SCENE 2: AI QUALITY GATE ── */
+  .gate-scene { background: var(--bg); display: flex; align-items: center; justify-content: center; height: 100%; padding: 40px; }
+  .gate-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 620px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.4); opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .gate-card.show { opacity: 1; transform: translateY(0); }
+  .gate-header { background: linear-gradient(135deg, var(--accent), #a29bfe); padding: 18px 24px; display: flex; align-items: center; gap: 12px; }
+  .gate-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .gate-header-text { font-size: 15px; font-weight: 700; }
+  .gate-header-sub { font-size: 12px; opacity: 0.8; }
+  .gate-body { padding: 24px; }
+  .score-section { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; opacity: 0; transition: opacity 0.5s ease; }
+  .score-section.show { opacity: 1; }
+  .score-ring { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: conic-gradient(var(--orange) 0deg, var(--orange) 252deg, var(--surface-2) 252deg); }
+  .score-inner { width: 62px; height: 62px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  .score-number { font-size: 22px; font-weight: 700; color: var(--orange); }
+  .score-label { font-size: 9px; color: var(--text-dim); text-transform: uppercase; }
+  .score-summary { flex: 1; }
+  .score-summary-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .score-summary-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .criteria-list { display: flex; flex-direction: column; gap: 10px; }
+  .criteria-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface-2); border-radius: 10px; font-size: 13px; opacity: 0; transform: translateX(-10px); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .criteria-item.show { opacity: 1; transform: translateX(0); }
+  .criteria-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .criteria-icon.pass { background: rgba(0,184,148,0.15); color: var(--green); }
+  .criteria-icon.fail { background: var(--red-glow); color: var(--red); }
+  .criteria-icon.warn { background: var(--orange-glow); color: var(--orange); }
+  .criteria-info { flex: 1; }
+  .criteria-name { font-weight: 600; font-size: 13px; }
+  .criteria-detail { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .criteria-tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; }
+  .criteria-tag.required { background: var(--red-glow); color: var(--red); }
+  .criteria-tag.recommended { background: var(--orange-glow); color: var(--orange); }
+  .gate-actions { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); opacity: 0; transition: opacity 0.4s ease; }
+  .gate-actions.show { opacity: 1; }
+  .gate-btn { padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .gate-btn-primary { background: var(--green); color: white; }
+  .gate-btn-outline { background: none; color: var(--orange); border: 1px solid var(--orange); }
+  .gate-btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+  /* ── SCENE 3: FEEDBACK & LEARNING ── */
+  .feedback-scene { background: var(--bg); display: flex; flex-direction: column; height: 100%; }
+  .feedback-content { flex: 1; display: flex; padding: 24px; gap: 24px; overflow: hidden; }
+  .feedback-left { flex: 1; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+  .feedback-right { width: 360px; display: flex; flex-direction: column; gap: 16px; }
+  .fb-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; opacity: 0; transform: translateY(10px); transition: all 0.5s cubic-bezier(0.16,1,0.3,1); }
+  .fb-card.show { opacity: 1; transform: translateY(0); }
+  .fb-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .fb-card-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .fb-card-title { font-size: 14px; font-weight: 700; }
+  .fb-return-banner { background: var(--red-glow); border: 1px solid rgba(255,107,107,0.3); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; opacity: 0; transition: opacity 0.5s ease; }
+  .fb-return-banner.show { opacity: 1; }
+  .fb-return-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .fb-comment { background: var(--surface-2); border-radius: 10px; padding: 14px; margin-bottom: 10px; opacity: 0; transform: translateY(8px); transition: all 0.4s ease; }
+  .fb-comment.show { opacity: 1; transform: translateY(0); }
+  .fb-comment-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .fb-comment-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; }
+  .fb-comment-name { font-size: 12px; font-weight: 600; }
+  .fb-comment-role { font-size: 11px; color: var(--text-dim); }
+  .fb-comment-text { font-size: 13px; line-height: 1.6; color: var(--text); opacity: 0.9; }
+  .learning-card { border-color: var(--green) !important; }
+  .md-file { background: #1e1e2e; border-radius: 8px; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.7; border: 1px solid #313244; }
+  .md-h1 { color: #89b4fa; font-weight: 700; font-size: 13px; }
+  .md-h2 { color: #cba6f7; font-weight: 600; font-size: 12px; margin-top: 8px; }
+  .md-bullet { color: #a6e3a1; }
+  .md-dim { color: #6c7086; }
+  .md-new { background: rgba(0,184,148,0.1); border-left: 2px solid var(--green); padding: 2px 6px; margin: 2px 0; display: block; opacity: 0; transition: opacity 0.5s ease; }
+  .md-new.show { opacity: 1; }
+
+  /* ── SCENE 4: OVERVIEW ── */
+  .overview-scene { background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 28px; padding: 40px; }
+  .overview-title { font-size: 24px; font-weight: 700; text-align: center; opacity: 0; transition: all 0.5s ease; }
+  .overview-title.show { opacity: 1; }
+  .gradient { background: linear-gradient(135deg, var(--accent), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .loop-diagram { display: flex; align-items: center; justify-content: center; gap: 16px; opacity: 0; transition: all 0.6s ease 0.3s; }
+  .loop-diagram.show { opacity: 1; }
+  .loop-node { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; text-align: center; width: 155px; }
+  .loop-node-icon { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .loop-node-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .loop-node-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .loop-arrow { font-size: 22px; color: var(--accent); opacity: 0.5; }
+  .loop-center { border-color: var(--accent); box-shadow: 0 0 30px var(--accent-glow); background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(108,92,231,0.05)); }
+  .feedback-loop { opacity: 0; transition: all 0.6s ease 0.5s; }
+  .feedback-loop.show { opacity: 1; }
+  .outcome-row { display: flex; gap: 16px; opacity: 0; transition: all 0.6s ease 0.7s; }
+  .outcome-row.show { opacity: 1; }
+  .outcome-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; text-align: center; flex: 1; }
+  .outcome-number { font-size: 15px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .outcome-label { font-size: 11px; color: var(--text-dim); }
+
+  /* ── SHARED ── */
+  .progress-bar { position: fixed; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.5s ease; z-index: 100; }
+  .scene-label { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; opacity: 0; transition: opacity 0.5s ease; z-index: 100; }
+  .scene-label.show { opacity: 1; }
+  /* ── Navigation Controls ── */
+  .nav-controls { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 100; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .nav-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .nav-btn.primary:hover:not(:disabled) { background: #5a4bd6; border-color: #5a4bd6; }
+  .nav-dots { display: flex; gap: 8px; padding: 0 8px; }
+  .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: all 0.3s ease; cursor: pointer; }
+  .nav-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  .nav-dot.done { background: var(--green); }
+  .nav-scene-label { font-size: 12px; color: var(--text-dim); min-width: 60px; text-align: center; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="scene-label" id="sceneLabel"></div>
+<div class="scene-container">
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="scene1">
+    <div class="workflow-app">
+      <div class="app-topbar">
+        <div class="app-logo">⚡</div>
+        <div class="app-title">Delivery Workflow Engine</div>
+        <div class="app-subtitle">Project: Payment Gateway v2 · Team: Platform</div>
+      </div>
+      <div class="process-strip">
+        <div class="process-strip-label">Delivery Lifecycle — Current Position</div>
+        <div class="process-steps">
+          <div class="step-node" id="step1"><div class="step-circle done">✓</div><div class="step-label">Epic Creation</div></div>
+          <div class="step-connector done-conn"></div>
+          <div class="step-node" id="step2"><div class="step-circle done">✓</div><div class="step-label">Discovery & Research</div></div>
+          <div class="step-connector done-conn"></div>
+          <div class="step-node" id="step3"><div class="step-circle current">3</div><div class="step-label current-label">Solution Design</div></div>
+          <div class="step-connector active-conn"></div>
+          <div class="step-node" id="step4"><div class="step-circle upcoming">4</div><div class="step-label">Architecture Review</div></div>
+          <div class="step-connector"></div>
+          <div class="step-node" id="step5"><div class="step-circle upcoming">5</div><div class="step-label">Implementation</div></div>
+          <div class="step-connector"></div>
+          <div class="step-node" id="step6"><div class="step-circle upcoming">6</div><div class="step-label">QA & Release</div></div>
+        </div>
+      </div>
+      <div class="workflow-main">
+        <div class="current-stage-card">
+          <div class="stage-header">
+            <div class="stage-badge">Stage 3 of 6</div>
+            <div class="stage-title">Solution Design</div>
+          </div>
+          <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px;line-height:1.5;">Complete your solution design and submit for Architecture Review. The AI agent will evaluate readiness based on the Definition of Done.</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Definition of Done — Checklist</div>
+          <div class="deliverable-checklist">
+            <div class="check-row" id="cr1"><div class="check-box checked">✓</div><div class="check-label">Confluence page with system context diagram</div></div>
+            <div class="check-row" id="cr2"><div class="check-box checked">✓</div><div class="check-label">API contract documented (OpenAPI spec)</div></div>
+            <div class="check-row" id="cr3"><div class="check-box checked">✓</div><div class="check-label">Data model and entity relationships</div></div>
+            <div class="check-row" id="cr4"><div class="check-box unchecked"></div><div class="check-label dim">Non-functional requirements (NFRs) addressed</div></div>
+            <div class="check-row" id="cr5"><div class="check-box unchecked"></div><div class="check-label dim">Rollback strategy documented</div></div>
+          </div>
+          <div class="link-input" id="linkInput"><div class="link-field">https://confluence.company.com/pages/payment-gateway-v2-design</div></div>
+          <div style="display:flex;gap:10px;margin-top:16px;align-items:center;">
+            <button class="submit-btn" id="submitBtn">Submit to AI Review →</button>
+            <span style="font-size:12px;color:var(--text-dim);opacity:0;" id="submitNote">3 of 5 criteria met</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="scene2">
+    <div class="gate-scene">
+      <div class="gate-card" id="gateCard">
+        <div class="gate-header">
+          <div class="gate-icon">🧠</div>
+          <div><div class="gate-header-text">AI Quality Gate — Solution Design Review</div><div class="gate-header-sub">Evaluating deliverable against Definition of Done</div></div>
+        </div>
+        <div class="gate-body">
+          <div class="score-section" id="scoreSection">
+            <div class="score-ring"><div class="score-inner"><div class="score-number">70%</div><div class="score-label">Ready</div></div></div>
+            <div class="score-summary">
+              <div class="score-summary-title">Partially Ready</div>
+              <div class="score-summary-text">Your solution design covers core architecture well, but is missing key items the Architecture Review team typically requires. Proceeding may result in a return.</div>
+            </div>
+          </div>
+          <div class="criteria-list">
+            <div class="criteria-item" id="ci1"><div class="criteria-icon pass">✓</div><div class="criteria-info"><div class="criteria-name">System Context Diagram</div><div class="criteria-detail">Detected in Confluence — clear service boundaries</div></div><div class="criteria-tag" style="background:var(--green-glow);color:var(--green);">Pass</div></div>
+            <div class="criteria-item" id="ci2"><div class="criteria-icon pass">✓</div><div class="criteria-info"><div class="criteria-name">API Contract</div><div class="criteria-detail">OpenAPI spec found — 12 endpoints documented</div></div><div class="criteria-tag" style="background:var(--green-glow);color:var(--green);">Pass</div></div>
+            <div class="criteria-item" id="ci3"><div class="criteria-icon warn">⚠</div><div class="criteria-info"><div class="criteria-name">Non-Functional Requirements</div><div class="criteria-detail">Latency targets mentioned but no load testing plan</div></div><div class="criteria-tag recommended">Recommended</div></div>
+            <div class="criteria-item" id="ci4"><div class="criteria-icon fail">✗</div><div class="criteria-info"><div class="criteria-name">Rollback Strategy</div><div class="criteria-detail">Not found — Arch team returned 4 of last 6 submissions missing this</div></div><div class="criteria-tag required">Required</div></div>
+          </div>
+        </div>
+        <div class="gate-actions" id="gateActions">
+          <button class="gate-btn gate-btn-primary">Fix & resubmit</button>
+          <button class="gate-btn gate-btn-outline">Proceed anyway →</button>
+          <button class="gate-btn gate-btn-secondary" style="margin-left:auto;">View full report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="scene3">
+    <div class="feedback-scene">
+      <div class="feedback-topbar" style="background:var(--surface);padding:12px 24px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);">
+        <div class="app-logo">⚡</div>
+        <div class="app-title">Delivery Workflow Engine</div>
+        <div class="app-subtitle" style="color:var(--red);">↩ Deliverable Returned — Architecture Review → Solution Design</div>
+      </div>
+      <div class="feedback-content">
+        <div class="feedback-left">
+          <div class="fb-return-banner" id="returnBanner">
+            <div class="fb-return-icon">↩</div>
+            <div><strong>Returned by Architecture Review team</strong><br><span style="font-size:12px;color:var(--text-dim)">2 feedback items. The AI agent is capturing this to update the Definition of Done.</span></div>
+          </div>
+          <div class="fb-card" id="fbCard1">
+            <div class="fb-card-header"><div class="fb-card-icon" style="background:var(--red-glow);">💬</div><div class="fb-card-title">Feedback from Architecture Review</div></div>
+            <div class="fb-comment" id="fbComment1">
+              <div class="fb-comment-header"><div class="fb-comment-avatar" style="background:#e17055;">JW</div><div><div class="fb-comment-name">James Wu</div><div class="fb-comment-role">Principal Architect</div></div></div>
+              <div class="fb-comment-text">Missing rollback strategy — we need to see how you'd handle a failed migration of the payment tables. This is a <strong>hard requirement</strong> for any data-layer change.</div>
+            </div>
+            <div class="fb-comment" id="fbComment2">
+              <div class="fb-comment-header"><div class="fb-comment-avatar" style="background:#0984e3;">RP</div><div><div class="fb-comment-name">Rachel Park</div><div class="fb-comment-role">Staff Engineer · Platform</div></div></div>
+              <div class="fb-comment-text">For any payment-related changes, we need a <strong>PCI compliance assessment</strong> linked. This wasn't on the checklist but should be — it's been an issue for the last 3 projects.</div>
+            </div>
+          </div>
+        </div>
+        <div class="feedback-right">
+          <div class="fb-card learning-card" id="learningCard">
+            <div class="fb-card-header"><div class="fb-card-icon" style="background:var(--green-glow);">🧠</div><div class="fb-card-title">AI Agent — Learning Update</div></div>
+            <div class="md-file">
+              <div class="md-h1"># definition-of-done-updates.md</div>
+              <div class="md-dim">## Stage: Solution Design → Arch Review</div><br>
+              <div class="md-h2">## Existing Rules</div>
+              <div><span class="md-bullet">- </span>System context diagram ✅</div>
+              <div><span class="md-bullet">- </span>API contract (OpenAPI) ✅</div>
+              <div><span class="md-bullet">- </span>Data model documentation ✅</div>
+              <div><span class="md-bullet">- </span>NFR assessment ⚠️ recommended</div>
+              <div><span class="md-bullet">- </span>Rollback strategy 🔴 required</div><br>
+              <div class="md-h2">## New Rules (learned from feedback)</div>
+              <div class="md-new" id="newRule1"><span class="md-bullet">+ </span><strong style="color:#a6e3a1">Rollback upgraded:</strong> REQUIRED for data-layer changes</div>
+              <div class="md-new" id="newRule2"><span class="md-bullet">+ </span><strong style="color:#a6e3a1">NEW:</strong> PCI compliance for payment changes</div>
+              <div class="md-new" id="newRule3"><span class="md-bullet">+ </span><span class="md-dim">Source: J. Wu + R. Park · Feb 2026</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="scene4">
+    <div class="overview-scene">
+      <div class="overview-title" id="overviewTitle">Self-Improving <span class="gradient">Delivery Workflow Engine</span></div>
+      <div class="loop-diagram" id="loopDiagram">
+        <div class="loop-node"><div class="loop-node-icon" style="background:var(--surface-2);border:1px solid var(--border);">📋</div><div class="loop-node-label">Process Map</div><div class="loop-node-desc">Imported & enforced by system</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-node"><div class="loop-node-icon" style="background:var(--surface-2);border:1px solid var(--border);">📝</div><div class="loop-node-label">Deliverable</div><div class="loop-node-desc">Team submits work</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-node loop-center"><div class="loop-node-icon" style="background:rgba(108,92,231,0.3);">🧠</div><div class="loop-node-label">AI Quality Gate</div><div class="loop-node-desc">Scores against DoD</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-node"><div class="loop-node-icon" style="background:var(--surface-2);border:1px solid var(--border);">👥</div><div class="loop-node-label">Next Team</div><div class="loop-node-desc">Reviews & can return</div></div>
+      </div>
+      <div class="feedback-loop" id="feedbackLoop">
+        <svg width="660" height="44" viewBox="0 0 660 44">
+          <defs><marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#00b894"/></marker></defs>
+          <path d="M580 4C620 4,640 20,640 30C640 40,620 42,580 42L80 42C40 42,20 40,20 30C20 20,40 4,80 4" fill="none" stroke="#00b894" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)" opacity="0.5"/>
+          <text x="330" y="36" text-anchor="middle" fill="#00b894" font-size="11" font-family="DM Sans" font-weight="600">↩ Feedback Loop — Definition of Done learns & grows over time</text>
+        </svg>
+      </div>
+      <div class="outcome-row" id="outcomeRow">
+        <div class="outcome-card"><div class="outcome-number">Process Map</div><div class="outcome-label">Enforced by system, not memory</div></div>
+        <div class="outcome-card"><div class="outcome-number">Definition of Done</div><div class="outcome-label">Builds through real feedback</div></div>
+        <div class="outcome-card"><div class="outcome-number">No Skipped Steps</div><div class="outcome-label">System guides sequencing</div></div>
+        <div class="outcome-card"><div class="outcome-number">Less Wasted Time</div><div class="outcome-label">Downstream teams get ready work</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" onclick="goToPrev()" disabled>← Prev</button>
+  <div class="nav-dots">
+    <div class="nav-dot active" id="dot0" onclick="goToScene(0)"></div>
+    <div class="nav-dot" id="dot1" onclick="goToScene(1)"></div>
+    <div class="nav-dot" id="dot2" onclick="goToScene(2)"></div>
+    <div class="nav-dot" id="dot3" onclick="goToScene(3)"></div>
+  </div>
+  <div class="nav-scene-label" id="navLabel">1 / 4</div>
+  <button class="nav-btn primary" id="nextBtn" onclick="goToNext()">Next →</button>
+</div>
+
+<script>
+const scenes=['scene1','scene2','scene3','scene4'];
+const labels=['Scene 1 — Process map guides team to current stage','Scene 2 — AI quality gate scores readiness','Scene 3 — Downstream team returns work, AI learns new rules','Scene 4 — Self-improving delivery workflow engine'];
+
+let currentScene=0;
+let animating=false;
+const sceneLabel=document.getElementById('sceneLabel'),progressBar=document.getElementById('progressBar');
+const prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn'),navLabel=document.getElementById('navLabel');
+
+function setProgress(p){progressBar.style.width=p+'%'}
+function updateNav(){
+  prevBtn.disabled=currentScene===0||animating;
+  nextBtn.disabled=animating;
+  nextBtn.textContent=currentScene===scenes.length-1?'↻ Replay':'Next →';
+  navLabel.textContent=(currentScene+1)+' / '+scenes.length;
+  for(let i=0;i<scenes.length;i++){
+    const dot=document.getElementById('dot'+i);
+    dot.className='nav-dot';
+    if(i===currentScene)dot.classList.add('active');
+    else if(i<currentScene)dot.classList.add('done');
+  }
+}
+function showScene(i){scenes.forEach((id,j)=>document.getElementById(id).classList.toggle('active',i===j));sceneLabel.textContent=labels[i];sceneLabel.classList.add('show');setProgress(((i+1)/scenes.length)*100)}
+async function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+function resetAllAnimations(){
+  for(let i=1;i<=6;i++)document.getElementById('step'+i).classList.remove('show');
+  for(let i=1;i<=5;i++)document.getElementById('cr'+i).classList.remove('show');
+  document.getElementById('linkInput').classList.remove('show');document.getElementById('submitBtn').classList.remove('show');document.getElementById('submitNote').style.opacity='0';
+  document.getElementById('gateCard').classList.remove('show');document.getElementById('scoreSection').classList.remove('show');
+  for(let i=1;i<=4;i++)document.getElementById('ci'+i).classList.remove('show');
+  document.getElementById('gateActions').classList.remove('show');document.getElementById('returnBanner').classList.remove('show');
+  document.getElementById('fbCard1').classList.remove('show');document.getElementById('fbComment1').classList.remove('show');document.getElementById('fbComment2').classList.remove('show');
+  document.getElementById('learningCard').classList.remove('show');
+  for(let i=1;i<=3;i++)document.getElementById('newRule'+i).classList.remove('show');
+  document.getElementById('overviewTitle').classList.remove('show');document.getElementById('loopDiagram').classList.remove('show');
+  document.getElementById('feedbackLoop').classList.remove('show');document.getElementById('outcomeRow').classList.remove('show');
+}
+
+async function animateScene(index){
+  animating=true;updateNav();
+
+  if(index===0){
+    showScene(0);await sleep(600);
+    for(let i=1;i<=6;i++){document.getElementById('step'+i).classList.add('show');await sleep(250)}
+    await sleep(800);
+    for(let i=1;i<=5;i++){document.getElementById('cr'+i).classList.add('show');await sleep(350)}
+    await sleep(500);document.getElementById('linkInput').classList.add('show');
+    await sleep(400);document.getElementById('submitBtn').classList.add('show');document.getElementById('submitNote').style.opacity='1';
+  }
+  else if(index===1){
+    showScene(1);await sleep(500);document.getElementById('gateCard').classList.add('show');
+    await sleep(700);document.getElementById('scoreSection').classList.add('show');
+    await sleep(600);for(let i=1;i<=4;i++){document.getElementById('ci'+i).classList.add('show');await sleep(500)}
+    await sleep(600);document.getElementById('gateActions').classList.add('show');
+  }
+  else if(index===2){
+    showScene(2);await sleep(500);document.getElementById('returnBanner').classList.add('show');
+    await sleep(800);document.getElementById('fbCard1').classList.add('show');
+    await sleep(500);document.getElementById('fbComment1').classList.add('show');
+    await sleep(1500);document.getElementById('fbComment2').classList.add('show');
+    await sleep(1200);document.getElementById('learningCard').classList.add('show');
+    await sleep(800);document.getElementById('newRule1').classList.add('show');
+    await sleep(600);document.getElementById('newRule2').classList.add('show');
+    await sleep(600);document.getElementById('newRule3').classList.add('show');
+  }
+  else if(index===3){
+    showScene(3);await sleep(400);document.getElementById('overviewTitle').classList.add('show');
+    await sleep(500);document.getElementById('loopDiagram').classList.add('show');
+    await sleep(600);document.getElementById('feedbackLoop').classList.add('show');
+    await sleep(600);document.getElementById('outcomeRow').classList.add('show');
+  }
+
+  animating=false;updateNav();
+}
+
+async function goToScene(index){
+  if(animating||index===currentScene)return;
+  resetAllAnimations();currentScene=index;await animateScene(currentScene);
+}
+async function goToNext(){
+  if(animating)return;
+  if(currentScene===scenes.length-1){resetAllAnimations();currentScene=0;await animateScene(0);return;}
+  resetAllAnimations();currentScene++;await animateScene(currentScene);
+}
+async function goToPrev(){
+  if(animating||currentScene===0)return;
+  resetAllAnimations();currentScene--;await animateScene(currentScene);
+}
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();goToNext();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();goToPrev();}
+});
+animateScene(0);
+</script>
+</body>
+</html>

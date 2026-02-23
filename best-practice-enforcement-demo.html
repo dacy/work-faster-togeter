@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Practice Enforcement — Animated Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #242836;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa7;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --green: #00b894;
+    --green-glow: rgba(0, 184, 148, 0.25);
+    --orange: #fdcb6e;
+    --orange-glow: rgba(253, 203, 110, 0.2);
+    --red: #ff6b6b;
+    --vscode-bg: #1e1e2e;
+    --vscode-sidebar: #181825;
+    --vscode-active: #313244;
+    --vscode-blue: #89b4fa;
+    --vscode-green: #a6e3a1;
+    --vscode-purple: #cba6f7;
+    --vscode-orange: #fab387;
+    --vscode-yellow: #f9e2af;
+    --vscode-red: #f38ba8;
+    --vscode-comment: #6c7086;
+    --vscode-string: #a6e3a1;
+    --teams-purple: #5b5fc7;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .scene-container {
+    width: 1100px;
+    height: 680px;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(108, 92, 231, 0.08);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+  }
+  .scene.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  /* ── SCENE 1: VS Code Editor ── */
+  .vscode {
+    background: var(--vscode-bg);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .vscode-titlebar {
+    background: #11111b;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .vscode-dots {
+    display: flex; gap: 6px;
+  }
+  .vscode-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  .vscode-body { display: flex; flex: 1; overflow: hidden; }
+
+  .vscode-sidebar-icons {
+    width: 48px;
+    background: var(--vscode-sidebar);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 12px;
+    gap: 4px;
+  }
+  .vscode-sidebar-icon {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    font-size: 16px;
+    color: var(--text-dim);
+    cursor: default;
+  }
+  .vscode-sidebar-icon.active {
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+  }
+
+  .vscode-explorer {
+    width: 220px;
+    background: var(--vscode-sidebar);
+    border-right: 1px solid #313244;
+    padding: 12px 0;
+  }
+  .vscode-explorer-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 0 16px 10px;
+    font-weight: 600;
+  }
+  .vscode-file {
+    padding: 4px 16px 4px 28px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dim);
+    cursor: default;
+  }
+  .vscode-file.active { background: var(--vscode-active); color: var(--text); }
+  .vscode-folder {
+    padding: 4px 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .vscode-folder::before { content: '📁 '; font-size: 12px; }
+
+  .vscode-editor { flex: 1; display: flex; flex-direction: column; }
+
+  .vscode-tabs {
+    display: flex;
+    background: #11111b;
+    border-bottom: 1px solid #313244;
+  }
+  .vscode-tab {
+    padding: 10px 20px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    border-right: 1px solid #313244;
+    cursor: default;
+  }
+  .vscode-tab.active {
+    background: var(--vscode-bg);
+    color: var(--text);
+    border-top: 2px solid var(--accent);
+  }
+
+  .vscode-code-area {
+    flex: 1;
+    padding: 16px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: flex-start;
+    padding: 1px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .line-num {
+    width: 50px;
+    text-align: right;
+    padding-right: 16px;
+    color: #45475a;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .line-content {
+    flex: 1;
+    white-space: pre;
+  }
+
+  .code-line.new-line {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .code-line.new-line.show { opacity: 1; }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: var(--text);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── AI Suggestion Popup ── */
+  .ai-suggestion {
+    position: absolute;
+    right: 24px;
+    top: 80px;
+    width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px var(--accent-glow);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(20px) scale(0.95);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10;
+  }
+  .ai-suggestion.show {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+
+  .ai-sugg-header {
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .ai-sugg-icon {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+
+  .ai-sugg-body {
+    padding: 16px;
+  }
+  .ai-sugg-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    opacity: 0.9;
+  }
+  .ai-sugg-text .hl { color: var(--green); font-weight: 600; }
+  .ai-sugg-text .warn { color: var(--orange); font-weight: 600; }
+
+  .ai-sugg-code {
+    background: var(--vscode-bg);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .ai-sugg-footer {
+    display: flex; gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .ai-sugg-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ai-sugg-btn-primary { background: var(--accent); color: white; }
+  .ai-sugg-btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .ai-sugg-btn-link { background: none; color: var(--vscode-blue); padding: 7px 8px; }
+
+  /* ── Connection badge ── */
+  .connection-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(108, 92, 231, 0.15);
+    border: 1px solid rgba(108, 92, 231, 0.3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: #a29bfe;
+    margin-top: 10px;
+  }
+
+  /* ── SCENE 2: Proactive Assistant ── */
+  .proactive-scene {
+    background: var(--bg);
+    display: flex;
+    height: 100%;
+  }
+
+  .ide-mini {
+    flex: 1;
+    background: var(--vscode-bg);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .ide-mini-topbar {
+    background: #11111b;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #313244;
+  }
+  .ide-mini-code {
+    flex: 1;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    opacity: 0.5;
+    overflow: hidden;
+  }
+
+  .assistant-panel {
+    width: 400px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .assistant-panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .assistant-panel-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .assistant-panel-title { font-weight: 600; font-size: 14px; }
+  .assistant-panel-tag {
+    font-size: 10px;
+    color: var(--green);
+    background: var(--green-glow);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  .assistant-messages {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .asst-msg {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .asst-msg.show { opacity: 1; transform: translateY(0); }
+
+  .asst-msg-bubble {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .asst-msg-bubble.user-bubble {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    align-self: flex-end;
+    margin-left: 60px;
+  }
+
+  .asst-msg-sender {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  .sme-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sme-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #2d3436;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+  }
+  .sme-info { flex: 1; }
+  .sme-name { font-size: 13px; font-weight: 600; }
+  .sme-role { font-size: 11px; color: var(--text-dim); }
+  .sme-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; }
+  .sme-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* ── SCENE 3: CI/CD Pipeline ── */
+  .cicd-scene {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 32px;
+  }
+
+  .pr-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .github-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #24292e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .pr-title-section { flex: 1; }
+  .pr-title-text { font-size: 20px; font-weight: 700; }
+  .pr-meta { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .pr-badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(0, 184, 148, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(0, 184, 148, 0.3);
+  }
+
+  .checks-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .checks-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .check-item.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .check-item:last-child { border-bottom: none; }
+
+  .check-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .check-icon.pass { background: rgba(0, 184, 148, 0.15); color: var(--green); }
+  .check-icon.warn { background: var(--orange-glow); color: var(--orange); }
+  .check-icon.running { background: rgba(108, 92, 231, 0.15); color: var(--accent); }
+
+  .check-info { flex: 1; }
+  .check-name { font-size: 13px; font-weight: 600; }
+  .check-detail { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  .check-status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .check-status.passed { background: rgba(0,184,148,0.1); color: var(--green); }
+  .check-status.warning { background: var(--orange-glow); color: var(--orange); }
+  .check-status.running { background: rgba(108,92,231,0.1); color: var(--accent); }
+
+  .check-expand {
+    margin: 0 20px 16px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 3px solid var(--orange);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .check-expand.show { opacity: 1; }
+  .check-expand .hl { color: var(--green); font-weight: 600; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spinner { animation: spin 1s linear infinite; display: inline-block; }
+
+  /* ── SCENE 4: Synergy View ── */
+  .synergy-scene {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px;
+  }
+
+  .synergy-title {
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.6s ease;
+  }
+  .synergy-title.show { opacity: 1; transform: translateY(0); }
+  .synergy-title .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .synergy-diagram {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    opacity: 0;
+    transition: all 0.6s ease 0.3s;
+  }
+  .synergy-diagram.show { opacity: 1; }
+
+  .synergy-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: center;
+    width: 180px;
+    transition: all 0.3s ease;
+  }
+  .synergy-node-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .synergy-node-label {
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .synergy-node-desc {
+    font-size: 11px; color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .synergy-center {
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+  .synergy-center .synergy-node-label { color: white; }
+  .synergy-center .synergy-node-desc { color: rgba(255,255,255,0.7); }
+
+  .synergy-arrow {
+    font-size: 24px;
+    color: var(--accent);
+    opacity: 0.5;
+  }
+
+  .synergy-benefits {
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+    transition: all 0.6s ease 0.6s;
+  }
+  .synergy-benefits.show { opacity: 1; }
+
+  .synergy-benefit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-align: center;
+    flex: 1;
+  }
+  .synergy-benefit-number {
+    font-size: 30px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .synergy-benefit-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ── Shared ── */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s ease;
+    z-index: 100;
+  }
+  .scene-label {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px; font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: 100;
+  }
+  .scene-label.show { opacity: 1; }
+  /* ── Navigation Controls ── */
+  .nav-controls {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .nav-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .nav-btn.primary:hover:not(:disabled) { background: #5a4bd6; border-color: #5a4bd6; }
+  .nav-dots { display: flex; gap: 8px; padding: 0 8px; }
+  .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: all 0.3s ease; cursor: pointer; }
+  .nav-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  .nav-dot.done { background: var(--green); }
+  .nav-scene-label { font-size: 12px; color: var(--text-dim); min-width: 60px; text-align: center; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="scene-label" id="sceneLabel"></div>
+
+<div class="scene-container">
+
+  <!-- SCENE 1: VS Code — Developer writing code -->
+  <div class="scene active" id="scene1">
+    <div class="vscode">
+      <div class="vscode-titlebar">
+        <div class="vscode-dots">
+          <div class="vscode-dot" style="background:#f38ba8"></div>
+          <div class="vscode-dot" style="background:#f9e2af"></div>
+          <div class="vscode-dot" style="background:#a6e3a1"></div>
+        </div>
+        <span>rate-limiter.ts — platform-api — Visual Studio Code</span>
+      </div>
+      <div class="vscode-body">
+        <div class="vscode-sidebar-icons">
+          <div class="vscode-sidebar-icon active">📄</div>
+          <div class="vscode-sidebar-icon">🔍</div>
+          <div class="vscode-sidebar-icon">🔀</div>
+          <div class="vscode-sidebar-icon">🐛</div>
+          <div class="vscode-sidebar-icon" style="margin-top:auto;margin-bottom:16px;">⚙️</div>
+        </div>
+        <div class="vscode-explorer">
+          <div class="vscode-explorer-title">Explorer</div>
+          <div class="vscode-folder">src</div>
+          <div class="vscode-folder" style="padding-left:32px">middleware</div>
+          <div class="vscode-file active" style="padding-left:44px">rate-limiter.ts</div>
+          <div class="vscode-file" style="padding-left:44px">auth.ts</div>
+          <div class="vscode-file" style="padding-left:44px">cors.ts</div>
+          <div class="vscode-folder" style="padding-left:32px">services</div>
+          <div class="vscode-folder" style="padding-left:32px">utils</div>
+          <div class="vscode-file">package.json</div>
+          <div class="vscode-file">tsconfig.json</div>
+        </div>
+        <div class="vscode-editor">
+          <div class="vscode-tabs">
+            <div class="vscode-tab active">rate-limiter.ts</div>
+            <div class="vscode-tab">auth.ts</div>
+          </div>
+          <div class="vscode-code-area" id="codeArea">
+            <div class="code-line"><span class="line-num">1</span><span class="line-content"><span style="color:var(--vscode-purple)">import</span> { Redis } <span style="color:var(--vscode-purple)">from</span> <span style="color:var(--vscode-string)">'ioredis'</span>;</span></div>
+            <div class="code-line"><span class="line-num">2</span><span class="line-content"><span style="color:var(--vscode-purple)">import</span> { Request, Response } <span style="color:var(--vscode-purple)">from</span> <span style="color:var(--vscode-string)">'express'</span>;</span></div>
+            <div class="code-line"><span class="line-num">3</span><span class="line-content"></span></div>
+            <div class="code-line"><span class="line-num">4</span><span class="line-content"><span style="color:var(--vscode-comment)">// TODO: Implement rate limiting middleware</span></span></div>
+            <div class="code-line"><span class="line-num">5</span><span class="line-content"><span style="color:var(--vscode-purple)">export</span> <span style="color:var(--vscode-purple)">class</span> <span style="color:var(--vscode-yellow)">RateLimiter</span> {</span></div>
+            <div class="code-line"><span class="line-num">6</span><span class="line-content">  <span style="color:var(--vscode-purple)">private</span> redis: <span style="color:var(--vscode-yellow)">Redis</span>;</span></div>
+            <div class="code-line"><span class="line-num">7</span><span class="line-content"></span></div>
+
+            <!-- New lines that appear as dev types -->
+            <div class="code-line new-line" id="typeLine1"><span class="line-num">8</span><span class="line-content">  <span style="color:var(--vscode-purple)">async</span> <span style="color:var(--vscode-blue)">checkLimit</span>(key: <span style="color:var(--vscode-yellow)">string</span>) {</span></div>
+            <div class="code-line new-line" id="typeLine2"><span class="line-num">9</span><span class="line-content">    <span style="color:var(--vscode-purple)">const</span> count = <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">incr</span>(key);</span></div>
+            <div class="code-line new-line" id="typeLine3"><span class="line-num">10</span><span class="line-content">    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">expire</span>(key, <span style="color:var(--vscode-orange)">60</span>);</span></div>
+            <div class="code-line new-line" id="typeLine4"><span class="line-num">11</span><span class="line-content">    <span style="color:var(--vscode-purple)">return</span> count <= <span style="color:var(--vscode-orange)">100</span>;</span></div>
+            <div class="code-line new-line" id="typeLine5"><span class="line-num">12</span><span class="line-content">  }<span class="cursor-blink"></span></span></div>
+          </div>
+
+          <!-- AI Suggestion Popup -->
+          <div class="ai-suggestion" id="aiSuggestion">
+            <div class="ai-sugg-header">
+              <div class="ai-sugg-icon">🧠</div>
+              Knowledge Assistant — Best Practice Alert
+            </div>
+            <div class="ai-sugg-body">
+              <div class="ai-sugg-text">
+                I see you're using a <span class="warn">fixed window counter</span> with <code style="background:var(--surface-2);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;">INCR + EXPIRE</code>. This approach has a known <span class="warn">burst problem</span> at window boundaries.<br><br>
+                The <span class="hl">Commerce team</span> solved this with a <span class="hl">sliding window</span> using sorted sets:
+              </div>
+              <div class="ai-sugg-code">
+<span style="color:var(--vscode-comment)">// ✅ Recommended: Sliding window (Commerce team)</span>
+<span style="color:var(--vscode-purple)">const</span> now = Date.<span style="color:var(--vscode-blue)">now</span>();
+<span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zadd</span>(key, now, `${now}`);
+<span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zremrangebyscore</span>(key, <span style="color:var(--vscode-orange)">0</span>, now - window);
+<span style="color:var(--vscode-purple)">const</span> count = <span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zcard</span>(key);
+              </div>
+              <div class="connection-badge">🔗 Connected to Problem 1 — Knowledge Sharing</div>
+            </div>
+            <div class="ai-sugg-footer">
+              <button class="ai-sugg-btn ai-sugg-btn-primary">Apply suggestion</button>
+              <button class="ai-sugg-btn ai-sugg-btn-secondary">View full pattern</button>
+              <button class="ai-sugg-btn ai-sugg-btn-link">Talk to SME →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: Proactive assistant in side panel -->
+  <div class="scene" id="scene2">
+    <div class="proactive-scene">
+      <div class="ide-mini">
+        <div class="ide-mini-topbar">
+          <div class="vscode-dots">
+            <div class="vscode-dot" style="background:#f38ba8;width:8px;height:8px"></div>
+            <div class="vscode-dot" style="background:#f9e2af;width:8px;height:8px"></div>
+            <div class="vscode-dot" style="background:#a6e3a1;width:8px;height:8px"></div>
+          </div>
+          rate-limiter.ts — Visual Studio Code
+        </div>
+        <div class="ide-mini-code">
+<span style="color:#cba6f7">import</span> { Redis } <span style="color:#cba6f7">from</span> <span style="color:#a6e3a1">'ioredis'</span>;
+<span style="color:#cba6f7">import</span> { Request, Response } <span style="color:#cba6f7">from</span> <span style="color:#a6e3a1">'express'</span>;
+
+<span style="color:#6c7086">// Implementing sliding window rate limiter</span>
+<span style="color:#cba6f7">export class</span> <span style="color:#f9e2af">RateLimiter</span> {
+  <span style="color:#cba6f7">private</span> redis: <span style="color:#f9e2af">Redis</span>;
+  <span style="color:#cba6f7">private</span> windowMs: <span style="color:#f9e2af">number</span>;
+
+  <span style="color:#cba6f7">async</span> <span style="color:#89b4fa">checkLimit</span>(key: <span style="color:#f9e2af">string</span>) {
+    <span style="color:#cba6f7">const</span> now = Date.<span style="color:#89b4fa">now</span>();
+    <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zadd</span>(key, now, `${now}`);
+    <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zremrangebyscore</span>(key, <span style="color:#fab387">0</span>, now - <span style="color:#89b4fa">this</span>.windowMs);
+    <span style="color:#cba6f7">const</span> count = <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zcard</span>(key);
+    <span style="color:#cba6f7">return</span> count <= <span style="color:#89b4fa">this</span>.maxRequests;
+  }
+        </div>
+      </div>
+
+      <div class="assistant-panel">
+        <div class="assistant-panel-header">
+          <div class="assistant-panel-avatar">🧠</div>
+          <div>
+            <div class="assistant-panel-title">Knowledge Assistant</div>
+            <div style="font-size:11px;color:var(--text-dim)">IDE Integration</div>
+          </div>
+          <div class="assistant-panel-tag">● Connected</div>
+        </div>
+        <div class="assistant-messages" id="asstMessages">
+          <!-- Messages injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: CI/CD Pipeline -->
+  <div class="scene" id="scene3">
+    <div class="cicd-scene">
+      <div class="pr-header">
+        <div class="github-icon">⬡</div>
+        <div class="pr-title-section">
+          <div class="pr-title-text">feat: Add API rate limiting middleware</div>
+          <div class="pr-meta">sarah-chen wants to merge 4 commits into main from feature/rate-limiter · PLAT-1847</div>
+        </div>
+        <div class="pr-badge">✓ Ready for review</div>
+      </div>
+
+      <div class="checks-container">
+        <div class="checks-header">
+          <span>⚡</span> CI/CD — Best Practice Checks
+        </div>
+
+        <div class="check-item" id="check1">
+          <div class="check-icon pass">✓</div>
+          <div class="check-info">
+            <div class="check-name">Unit Tests</div>
+            <div class="check-detail">47 tests passed · 96% coverage on new code</div>
+          </div>
+          <div class="check-status passed">Passed</div>
+        </div>
+
+        <div class="check-item" id="check2">
+          <div class="check-icon pass">✓</div>
+          <div class="check-info">
+            <div class="check-name">Linting & Code Style</div>
+            <div class="check-detail">ESLint + Prettier · 0 issues</div>
+          </div>
+          <div class="check-status passed">Passed</div>
+        </div>
+
+        <div class="check-item" id="check3">
+          <div class="check-icon pass">✓</div>
+          <div class="check-info">
+            <div class="check-name">Security Scan</div>
+            <div class="check-detail">No vulnerabilities detected · Dependencies verified</div>
+          </div>
+          <div class="check-status passed">Passed</div>
+        </div>
+
+        <div class="check-item" id="check4">
+          <div class="check-icon warn">⚠</div>
+          <div class="check-info">
+            <div class="check-name">AI Best Practice Review</div>
+            <div class="check-detail">1 suggestion — Click to expand</div>
+          </div>
+          <div class="check-status warning">Suggestion</div>
+        </div>
+
+        <div class="check-expand" id="checkExpand">
+          💡 <strong>Suggestion:</strong> Consider adding a <span class="hl">circuit breaker pattern</span> for Redis connection failures. The Commerce team's implementation includes automatic fallback to in-memory rate limiting when Redis is unavailable. <br><br>
+          📎 <em style="color:var(--text-dim)">Reference: Commerce Team ADR-047 — "Resilient Rate Limiting" on Confluence</em>
+          <div class="connection-badge" style="margin-top:12px">🔗 Knowledge source: Problem 1 — Knowledge Base</div>
+        </div>
+
+        <div class="check-item" id="check5">
+          <div class="check-icon pass">✓</div>
+          <div class="check-info">
+            <div class="check-name">Architecture Compliance</div>
+            <div class="check-detail">Follows middleware pattern · Redis usage approved</div>
+          </div>
+          <div class="check-status passed">Passed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Two-Layer Protection Summary -->
+  <div class="scene" id="scene4">
+    <div class="synergy-scene">
+      <div class="synergy-title" id="synergyTitle">
+        Two-Layer <span class="gradient">Best Practice Enforcement</span>
+      </div>
+
+      <div class="synergy-diagram" id="synergyDiagram">
+        <div class="synergy-node">
+          <div class="synergy-node-icon" style="background:var(--vscode-bg);border:1px solid #313244;">💻</div>
+          <div class="synergy-node-label">Layer 1: IDE</div>
+          <div class="synergy-node-desc">Proactive suggestions while coding</div>
+        </div>
+        <div class="synergy-arrow">→</div>
+        <div class="synergy-node synergy-center">
+          <div class="synergy-node-icon" style="background:rgba(255,255,255,0.2);">🧠</div>
+          <div class="synergy-node-label">AI Knowledge Assistant</div>
+          <div class="synergy-node-desc">Same agent from Problem 1</div>
+        </div>
+        <div class="synergy-arrow">→</div>
+        <div class="synergy-node">
+          <div class="synergy-node-icon" style="background:#24292e;">⚡</div>
+          <div class="synergy-node-label">Layer 2: CI/CD</div>
+          <div class="synergy-node-desc">Automated safety net at PR time</div>
+        </div>
+      </div>
+
+      <div class="synergy-benefits" id="synergyBenefits">
+        <div class="synergy-benefit">
+          <div class="synergy-benefit-number">Before Code</div>
+          <div class="synergy-benefit-label">Proactive AI guidance in IDE</div>
+        </div>
+        <div class="synergy-benefit">
+          <div class="synergy-benefit-number">During Code</div>
+          <div class="synergy-benefit-label">Real-time pattern matching</div>
+        </div>
+        <div class="synergy-benefit">
+          <div class="synergy-benefit-number">After Code</div>
+          <div class="synergy-benefit-label">Automated CI/CD safety net</div>
+        </div>
+        <div class="synergy-benefit">
+          <div class="synergy-benefit-number">No Owner</div>
+          <div class="synergy-benefit-label">needed — AI enforces consistently</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" onclick="goToPrev()" disabled>← Prev</button>
+  <div class="nav-dots">
+    <div class="nav-dot active" id="dot0" onclick="goToScene(0)"></div>
+    <div class="nav-dot" id="dot1" onclick="goToScene(1)"></div>
+    <div class="nav-dot" id="dot2" onclick="goToScene(2)"></div>
+    <div class="nav-dot" id="dot3" onclick="goToScene(3)"></div>
+  </div>
+  <div class="nav-scene-label" id="navLabel">1 / 4</div>
+  <button class="nav-btn primary" id="nextBtn" onclick="goToNext()">Next →</button>
+</div>
+
+<script>
+  const scenes = ['scene1', 'scene2', 'scene3', 'scene4'];
+  const labels = [
+    'Scene 1 — Developer writes code in VS Code',
+    'Scene 2 — AI Assistant proactively suggests best practices',
+    'Scene 3 — CI/CD pipeline catches remaining issues',
+    'Scene 4 — Two-layer enforcement, zero dedicated owners needed'
+  ];
+
+  const asstScript = [
+    {
+      type: 'ai',
+      html: `I see you've applied the sliding window pattern — nice! 👍<br><br>One more thing: the Commerce team also added <strong style="color:#00b894">Prometheus metrics</strong> for monitoring rate limit hits. Your Jira ticket mentions this as a requirement.`,
+      delay: 800
+    },
+    {
+      type: 'ai',
+      html: `Also, I noticed you haven't added a <strong style="color:#fdcb6e">circuit breaker</strong> for Redis failures. If Redis goes down, your API will reject all requests.<br><br>Want me to show the resilience pattern?`,
+      delay: 2500
+    },
+    {
+      type: 'user',
+      html: `Yes, and can you connect me with whoever built the Commerce version?`,
+      delay: 2500
+    },
+    {
+      type: 'ai',
+      html: `Of course! Here's the circuit breaker pattern, and I'm connecting you with the SME:
+      <div class="sme-card">
+        <div class="sme-avatar">AR</div>
+        <div class="sme-info">
+          <div class="sme-name">Alex Rivera</div>
+          <div class="sme-role">Senior Engineer · Commerce Team</div>
+          <div class="sme-status">Available on Teams</div>
+        </div>
+      </div>`,
+      delay: 1500
+    }
+  ];
+
+  let currentScene = 0;
+  let animating = false;
+  const sceneLabel = document.getElementById('sceneLabel');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const navLabel = document.getElementById('navLabel');
+
+  function setProgress(pct) { progressBar.style.width = pct + '%'; }
+
+  function updateNav() {
+    prevBtn.disabled = currentScene === 0 || animating;
+    nextBtn.disabled = animating;
+    nextBtn.textContent = currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →';
+    navLabel.textContent = (currentScene + 1) + ' / ' + scenes.length;
+    for (let i = 0; i < scenes.length; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'nav-dot';
+      if (i === currentScene) dot.classList.add('active');
+      else if (i < currentScene) dot.classList.add('done');
+    }
+  }
+
+  function showScene(index) {
+    scenes.forEach((id, i) => document.getElementById(id).classList.toggle('active', i === index));
+    sceneLabel.textContent = labels[index];
+    sceneLabel.classList.add('show');
+    setProgress(((index + 1) / scenes.length) * 100);
+  }
+
+  async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function resetAllAnimations() {
+    document.getElementById('aiSuggestion').classList.remove('show');
+    for (let i = 1; i <= 5; i++) document.getElementById('typeLine' + i).classList.remove('show');
+    document.getElementById('asstMessages').innerHTML = '';
+    ['check1','check2','check3','check4','check5'].forEach(id => document.getElementById(id).classList.remove('show'));
+    document.getElementById('checkExpand').classList.remove('show');
+    document.getElementById('synergyTitle').classList.remove('show');
+    document.getElementById('synergyDiagram').classList.remove('show');
+    document.getElementById('synergyBenefits').classList.remove('show');
+  }
+
+  async function animateScene(index) {
+    animating = true;
+    updateNav();
+
+    if (index === 0) {
+      showScene(0);
+      await sleep(1000);
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('typeLine' + i).classList.add('show');
+        await sleep(600);
+      }
+      await sleep(800);
+      document.getElementById('aiSuggestion').classList.add('show');
+    } else if (index === 1) {
+      showScene(1);
+      const container = document.getElementById('asstMessages');
+      container.innerHTML = '';
+      for (const msg of asstScript) {
+        await sleep(msg.delay);
+        const div = document.createElement('div');
+        div.className = 'asst-msg';
+        if (msg.type === 'ai') {
+          div.innerHTML = `<div class="asst-msg-sender">Knowledge Assistant</div><div class="asst-msg-bubble">${msg.html}</div>`;
+        } else {
+          div.innerHTML = `<div class="asst-msg-bubble user-bubble">${msg.html}</div>`;
+        }
+        container.appendChild(div);
+        await sleep(50);
+        div.classList.add('show');
+        container.scrollTop = container.scrollHeight;
+      }
+    } else if (index === 2) {
+      showScene(2);
+      await sleep(800);
+      const checks = ['check1', 'check2', 'check3', 'check4', 'check5'];
+      for (let i = 0; i < checks.length; i++) {
+        await sleep(700);
+        document.getElementById(checks[i]).classList.add('show');
+        if (checks[i] === 'check4') {
+          await sleep(800);
+          document.getElementById('checkExpand').classList.add('show');
+        }
+      }
+    } else if (index === 3) {
+      showScene(3);
+      await sleep(400);
+      document.getElementById('synergyTitle').classList.add('show');
+      await sleep(600);
+      document.getElementById('synergyDiagram').classList.add('show');
+      await sleep(800);
+      document.getElementById('synergyBenefits').classList.add('show');
+    }
+
+    animating = false;
+    updateNav();
+  }
+
+  async function goToScene(index) {
+    if (animating || index === currentScene) return;
+    resetAllAnimations();
+    currentScene = index;
+    await animateScene(currentScene);
+  }
+
+  async function goToNext() {
+    if (animating) return;
+    if (currentScene === scenes.length - 1) {
+      resetAllAnimations(); currentScene = 0; await animateScene(0); return;
+    }
+    resetAllAnimations();
+    currentScene++;
+    await animateScene(currentScene);
+  }
+
+  async function goToPrev() {
+    if (animating || currentScene === 0) return;
+    resetAllAnimations();
+    currentScene--;
+    await animateScene(currentScene);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goToPrev(); }
+  });
+
+  animateScene(0);
+</script>
+</body>
+</html>
