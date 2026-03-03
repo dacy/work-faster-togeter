@@ -633,6 +633,13 @@
     z-index: 100;
   }
   .scene-label.show { opacity: 1; }
+  .back-link {
+    position: fixed; top: 16px; left: 20px; z-index: 200;
+    font-size: 13px; font-weight: 600; color: var(--text-dim);
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    transition: color 0.2s ease;
+  }
+  .back-link:hover { color: var(--text); }
 
   /* ── Navigation Controls ── */
   .nav-controls {
@@ -702,7 +709,7 @@
 </style>
 </head>
 <body>
-
+<a class="back-link" href="index.html">← Back</a>
 <div class="scene-label" id="sceneLabel"></div>
 
 <div class="scene-container">
