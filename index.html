@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work Faster Together — Demo Index</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #242836;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa7;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --green: #00b894;
+    --orange: #fdcb6e;
+    --blue: #74b9ff;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 32px var(--accent-glow);
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 860px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 40px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.purple { background: rgba(108, 92, 231, 0.15); }
+  .card-icon.green  { background: rgba(0, 184, 148, 0.12); }
+  .card-icon.orange { background: rgba(253, 203, 110, 0.12); }
+  .card-icon.blue   { background: rgba(116, 185, 255, 0.12); }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .card-arrow {
+    margin-top: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡</div>
+  <h1>Work Faster Together</h1>
+  <p class="subtitle">Animated demos showcasing AI-powered team workflows</p>
+</header>
+
+<div class="grid">
+
+  <a class="card" href="best-practice-enforcement-demo.html">
+    <div class="card-icon purple">🛡️</div>
+    <div class="card-title">Best Practice Enforcement</div>
+    <p class="card-desc">See how AI automatically reviews code and enforces team standards in real time inside your editor.</p>
+    <span class="card-arrow">View demo →</span>
+  </a>
+
+  <a class="card" href="cross-team-sequencing-demo.html">
+    <div class="card-icon green">🔗</div>
+    <div class="card-title">Cross-Team Sequencing</div>
+    <p class="card-desc">Watch an AI quality gate coordinate handoffs and deliverable checks across multiple teams.</p>
+    <span class="card-arrow">View demo →</span>
+  </a>
+
+  <a class="card" href="knowledge-assistant-demo.html">
+    <div class="card-icon orange">💡</div>
+    <div class="card-title">Knowledge Assistant</div>
+    <p class="card-desc">Explore how an AI assistant surfaces institutional knowledge and answers engineering questions on demand.</p>
+    <span class="card-arrow">View demo →</span>
+  </a>
+
+  <a class="card" href="tech-strategy-shifts-demo.html">
+    <div class="card-icon blue">📊</div>
+    <div class="card-title">Tech Strategy Shifts</div>
+    <p class="card-desc">Follow how teams use AI to navigate and communicate technology strategy changes across the org.</p>
+    <span class="card-arrow">View demo →</span>
+  </a>
+
+</div>
+
+</body>
+</html>
