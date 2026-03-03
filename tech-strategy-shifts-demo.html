@@ -18,13 +18,9 @@
     --green: #00b894;
     --green-glow: rgba(0, 184, 148, 0.25);
     --orange: #fdcb6e;
-    --orange-glow: rgba(253, 203, 110, 0.2);
     --red: #ff6b6b;
-    --red-glow: rgba(255, 107, 107, 0.2);
     --blue: #74b9ff;
-    --teams-purple: #5b5fc7;
-    --jira-blue: #2684ff;
-    --confluence-blue: #1868db;
+    --teams-sidebar: #1e1f3e;
     --radius: 12px;
   }
 
@@ -52,7 +48,6 @@
     box-shadow: 0 0 80px rgba(108, 92, 231, 0.08);
   }
 
-  /* ── Scenes ── */
   .scene {
     position: absolute;
     inset: 0;
@@ -67,572 +62,451 @@
     pointer-events: auto;
   }
 
-  /* ── SCENE 1: Jira Board with design work ── */
-  .jira-board {
-    background: #1a1d27;
+  /* ── Teams Window (Scenes 1 & 3) ── */
+  .teams-window {
     display: flex;
-    flex-direction: column;
     height: 100%;
   }
-  .jira-topbar {
-    background: var(--surface-2);
-    padding: 14px 24px;
+
+  .teams-sidebar {
+    width: 240px;
+    background: var(--teams-sidebar);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .teams-sidebar-top {
+    padding: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .teams-org-name { font-size: 15px; font-weight: 700; color: white; }
+  .teams-user-status { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 3px; }
+
+  .teams-nav-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .jira-logo {
-    width: 28px; height: 28px;
-    background: var(--jira-blue);
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 13px; color: white;
-  }
-  .jira-topbar-title { font-weight: 600; font-size: 15px; }
-  .jira-topbar-path { color: var(--text-dim); font-size: 13px; margin-left: auto; }
-
-  .jira-content { display: flex; flex: 1; overflow: hidden; }
-
-  .jira-sidebar {
-    width: 220px;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    padding: 20px 16px;
-  }
-  .jira-sidebar-item {
-    padding: 9px 12px;
-    border-radius: 8px;
+    gap: 10px;
+    padding: 10px 16px;
     font-size: 13px;
-    color: var(--text-dim);
-    margin-bottom: 4px;
+    color: rgba(255,255,255,0.55);
     cursor: default;
   }
-  .jira-sidebar-item.active {
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 500;
-  }
-  .jira-sidebar-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    padding: 16px 12px 8px;
-    opacity: 0.6;
-  }
-
-  .jira-main { flex: 1; padding: 24px 32px; overflow-y: auto; }
-  .jira-ticket-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .jira-ticket-key {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--jira-blue);
-    background: rgba(38, 132, 255, 0.1);
-    padding: 4px 10px;
-    border-radius: 6px;
-  }
-  .jira-ticket-title { font-size: 22px; font-weight: 700; }
-  .jira-ticket-meta {
-    display: flex; gap: 24px; margin-bottom: 24px;
-    font-size: 13px; color: var(--text-dim);
-  }
-  .jira-meta-item { display: flex; align-items: center; gap: 6px; }
-  .jira-status {
-    background: var(--jira-blue);
+  .teams-nav-item.active {
+    background: rgba(255,255,255,0.1);
     color: white;
-    padding: 3px 10px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
+    border-left: 3px solid white;
   }
-  .jira-desc-label { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text-dim); }
-  .jira-desc {
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--text);
-    opacity: 0.85;
-  }
-  .jira-desc code {
-    font-family: 'JetBrains Mono', monospace;
-    background: var(--surface-2);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 12px;
-  }
-  .tech-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(0, 184, 148, 0.12);
-    border: 1px solid rgba(0, 184, 148, 0.25);
-    color: var(--green);
-    padding: 3px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .tech-badge .badge-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-  }
+  .teams-nav-icon { font-size: 14px; }
 
-  /* ── SCENE 2: Strategy Change Alert ── */
-  .alert-scene {
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .timeline-bar {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    width: 700px;
-    opacity: 0;
-    transition: all 0.6s ease;
-  }
-  .timeline-bar.show { opacity: 1; }
-  .timeline-segment {
-    height: 6px;
-    border-radius: 3px;
-    position: relative;
-  }
-  .timeline-segment.past {
-    background: var(--green);
-    flex: 2;
-  }
-  .timeline-segment.change {
-    width: 4px;
-    height: 24px;
-    background: var(--red);
-    border-radius: 2px;
-    flex: none;
-    position: relative;
-  }
-  .timeline-segment.change::after {
-    content: 'STRATEGY CHANGE';
-    position: absolute;
-    top: -22px;
-    left: 50%;
-    transform: translateX(-50%);
+  .teams-sidebar-section {
+    padding: 14px 16px 6px;
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: var(--red);
-    white-space: nowrap;
-  }
-  .timeline-segment.future {
-    background: var(--surface-2);
-    border: 1px dashed var(--border);
-    flex: 3;
-    height: 6px;
-  }
-  .timeline-label {
-    position: absolute;
-    bottom: -22px;
-    font-size: 11px;
-    color: var(--text-dim);
-    white-space: nowrap;
-  }
-  .timeline-label.start { left: 0; }
-  .timeline-label.end { right: 0; }
-
-  .alert-card {
-    background: var(--surface);
-    border: 1px solid rgba(255, 107, 107, 0.3);
-    border-radius: 16px;
-    width: 600px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px var(--red-glow);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .alert-card.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 600;
   }
 
-  .alert-header {
-    background: rgba(255, 107, 107, 0.12);
-    padding: 14px 20px;
+  .teams-dm-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 1px solid rgba(255, 107, 107, 0.15);
+    padding: 9px 16px;
+    cursor: default;
+    color: rgba(255,255,255,0.55);
   }
-  .alert-icon {
+  .teams-dm-item.active {
+    background: rgba(255,255,255,0.12);
+    color: white;
+  }
+  .teams-dm-avatar {
     width: 28px; height: 28px;
-    background: var(--red);
-    border-radius: 7px;
+    border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 14px; color: white;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
   }
-  .alert-header-text { font-size: 14px; font-weight: 600; color: var(--red); }
-  .alert-header-time { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+  .teams-dm-name { font-size: 13px; flex: 1; }
+  .teams-dm-badge {
+    background: var(--accent);
+    color: white; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 10px;
+  }
 
-  .alert-body { padding: 20px; }
-  .alert-tech-row {
+  .teams-main {
+    flex: 1;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .alert-tech-old {
-    display: flex; align-items: center; gap: 6px;
-    background: rgba(255, 107, 107, 0.1);
-    border: 1px solid rgba(255, 107, 107, 0.2);
-    color: var(--red);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .alert-tech-arrow { color: var(--text-dim); font-size: 18px; }
-  .alert-tech-new {
-    display: flex; align-items: center; gap: 6px;
-    background: rgba(0, 184, 148, 0.1);
-    border: 1px solid rgba(0, 184, 148, 0.2);
-    color: var(--green);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .alert-desc {
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--text);
-    opacity: 0.85;
-    margin-bottom: 16px;
-  }
-  .alert-impact {
-    background: var(--surface-2);
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
-  .alert-impact-icon {
-    font-size: 18px;
-  }
-  .alert-impact-text { color: var(--text-dim); line-height: 1.5; }
-  .alert-impact-text strong { color: var(--orange); }
-
-  /* ── SCENE 3: Proactive Assistant ── */
-  .teams-scene {
+    flex-direction: column;
     background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+    min-width: 0;
   }
 
-  .teams-notification {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    width: 520px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px var(--accent-glow);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .teams-notification.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .teams-notif-header {
-    background: var(--teams-purple);
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .teams-icon {
-    width: 24px; height: 24px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-  }
-  .teams-notif-header-text { font-size: 13px; font-weight: 600; }
-
-  .teams-notif-body { padding: 20px; }
-  .teams-notif-sender {
+  .teams-chat-header {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    flex-shrink: 0;
   }
-  .ai-avatar {
-    width: 40px; height: 40px;
+  .teams-chat-header-avatar {
+    width: 36px; height: 36px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent), #a29bfe);
     display: flex; align-items: center; justify-content: center;
     font-size: 16px;
-    box-shadow: 0 0 20px var(--accent-glow);
+    box-shadow: 0 0 14px var(--accent-glow);
+    flex-shrink: 0;
   }
-  .ai-avatar-pulse {
-    animation: pulse-ring 2s ease infinite;
+  .teams-chat-header-name { font-size: 15px; font-weight: 600; }
+  .teams-chat-header-status {
+    font-size: 11px; color: var(--green);
+    display: flex; align-items: center; gap: 4px;
   }
-  @keyframes pulse-ring {
-    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), 0 0 20px var(--accent-glow); }
-    50% { box-shadow: 0 0 0 8px transparent, 0 0 30px var(--accent-glow); }
-  }
-  .sender-name { font-weight: 600; font-size: 14px; }
-  .sender-tag { font-size: 11px; color: var(--accent); background: rgba(108,92,231,0.15); padding: 2px 8px; border-radius: 10px; }
-  .sender-time { font-size: 12px; color: var(--text-dim); margin-left: auto; }
-
-  .teams-message {
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--text);
-    opacity: 0.9;
-  }
-  .teams-message .highlight {
-    color: var(--green);
-    font-weight: 600;
-  }
-  .teams-message .warn {
-    color: var(--orange);
-    font-weight: 600;
-  }
-  .teams-message .ref {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    background: rgba(38, 132, 255, 0.15);
-    color: #74b9ff;
-    padding: 2px 8px;
-    border-radius: 4px;
+  .teams-chat-header-status::before {
+    content: ''; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--green);
   }
 
-  .transition-card {
-    background: rgba(253, 203, 110, 0.06);
-    border: 1px solid rgba(253, 203, 110, 0.15);
-    border-radius: 10px;
-    padding: 14px;
-    margin-top: 14px;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .transition-card.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .transition-card-header {
+  .teams-messages {
+    flex: 1;
+    padding: 18px 20px;
+    overflow-y: auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .transition-card-icon {
-    width: 22px; height: 22px;
-    background: var(--orange);
-    border-radius: 5px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; color: #1a1d27;
-  }
-  .transition-card-title {
-    font-size: 13px; font-weight: 600;
-    color: var(--orange);
-  }
-  .transition-detail {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--text-dim);
-    margin-bottom: 6px;
-  }
-  .transition-detail strong { color: var(--text); }
-  .transition-progress-bg {
-    height: 6px;
-    background: var(--surface-2);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 8px;
-  }
-  .transition-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--orange), var(--green));
-    border-radius: 3px;
-    transition: width 1.5s ease;
-  }
-
-  .teams-actions {
-    display: flex; gap: 10px; margin-top: 16px;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .teams-actions.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .teams-btn {
-    padding: 9px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.2s;
-  }
-  .teams-btn-primary {
-    background: var(--accent);
-    color: white;
-  }
-  .teams-btn-secondary {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-
-  /* ── SCENE 4: Outcome ── */
-  .outcome-scene {
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
     flex-direction: column;
-    gap: 28px;
-  }
-
-  .outcome-title {
-    font-size: 26px;
-    font-weight: 700;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .outcome-title.show { opacity: 1; transform: translateY(0); }
-  .gradient {
-    background: linear-gradient(135deg, var(--accent), var(--green));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .flow-diagram {
-    display: flex;
-    align-items: center;
     gap: 14px;
-    opacity: 0;
-    transition: all 0.6s ease 0.3s;
-  }
-  .flow-diagram.show { opacity: 1; }
-
-  .flow-node {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 18px;
-    font-size: 13px;
-    font-weight: 500;
-    display: flex; align-items: center; gap: 8px;
-    white-space: nowrap;
-  }
-  .flow-node-icon {
-    width: 28px; height: 28px;
-    border-radius: 7px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-  }
-  .flow-arrow {
-    color: var(--accent);
-    font-size: 20px;
-    opacity: 0.6;
   }
 
-  .outcome-cards {
+  /* ── Chat Messages ── */
+  .chat-msg {
     display: flex;
-    gap: 16px;
+    gap: 11px;
+    max-width: 88%;
     opacity: 0;
-    transform: translateY(12px);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  .outcome-cards.show { opacity: 1; transform: translateY(0); }
+  .chat-msg.show { opacity: 1; transform: translateY(0); }
+  .chat-msg.user-msg { align-self: flex-end; flex-direction: row-reverse; }
 
-  .outcome-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    width: 230px;
-    text-align: center;
-  }
-  .outcome-card-icon {
-    width: 48px; height: 48px;
+  .msg-avatar {
+    width: 34px; height: 34px;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    margin: 0 auto 14px;
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0; align-self: flex-start;
   }
-  .outcome-card-title {
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 6px;
+  .msg-avatar.agent {
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    box-shadow: 0 0 12px var(--accent-glow);
   }
-  .outcome-card-desc {
-    font-size: 12px;
-    color: var(--text-dim);
-    line-height: 1.5;
+  .msg-avatar.user { background: #2d5f8f; color: white; font-size: 12px; }
+
+  .msg-body { flex: 1; min-width: 0; }
+  .chat-msg.user-msg .msg-body { align-items: flex-end; display: flex; flex-direction: column; }
+
+  .msg-sender { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 5px; }
+  .chat-msg.user-msg .msg-sender { color: var(--blue); }
+
+  .msg-text {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px 12px 12px 12px;
+    padding: 10px 14px;
+    font-size: 14px; line-height: 1.6; color: var(--text);
+  }
+  .chat-msg.user-msg .msg-text {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    border-radius: 12px 4px 12px 12px;
+  }
+  .msg-text .warn { color: var(--orange); font-weight: 600; }
+  .msg-text .good { color: var(--green); font-weight: 600; }
+
+  /* App impact card within chat */
+  .app-impact-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .app-impact-title {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text-dim);
+    font-weight: 600; margin-bottom: 9px;
+  }
+  .app-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px; border-radius: 7px;
+    background: rgba(255,107,107,0.06);
+    border: 1px solid rgba(255,107,107,0.14);
+    margin-bottom: 5px;
+  }
+  .app-row:last-child { margin-bottom: 0; }
+  .app-row-name { font-size: 13px; font-weight: 600; }
+  .app-row-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; background: rgba(255,107,107,0.14);
+    color: var(--red); padding: 2px 8px; border-radius: 4px;
   }
 
-  .feedback-loop {
-    opacity: 0;
-    transition: all 0.6s ease 0.5s;
+  /* Typing indicator */
+  .typing-msg {
+    display: flex; gap: 11px;
+    opacity: 0; transition: opacity 0.3s;
   }
-  .feedback-loop.show { opacity: 1; }
+  .typing-msg.show { opacity: 1; }
+  .typing-bubble {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px 12px 12px 12px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 5px;
+  }
+  .typing-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-dim);
+    animation: tdot 1.2s ease infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes tdot {
+    0%, 60%, 100% { transform: scale(0.8); opacity: 0.4; }
+    30% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* Chat action buttons */
+  .chat-action-row {
+    display: flex; gap: 8px; margin-top: 10px;
+    opacity: 0; transform: translateY(6px);
+    transition: all 0.4s ease;
+  }
+  .chat-action-row.show { opacity: 1; transform: translateY(0); }
+  .chat-action-btn {
+    padding: 8px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .chat-action-btn.primary { background: var(--accent); color: white; }
+  .chat-action-btn.secondary {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Input bar */
+  .teams-input-bar { padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .teams-input {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; font-size: 14px;
+    color: var(--text-dim); width: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .teams-input.typing { color: var(--text); }
+
+  /* ── Scene 2: Orchestration ── */
+  .orchestration-scene {
+    display: flex; height: 100%; background: var(--bg);
+  }
+
+  .orch-left {
+    width: 300px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 26px 22px;
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .orch-section-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 18px;
+  }
+  .orch-agent-icon {
+    width: 50px; height: 50px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 12px;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .orch-agent-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .orch-agent-tag {
+    font-size: 11px; color: var(--accent);
+    background: rgba(108,92,231,0.15);
+    padding: 2px 10px; border-radius: 10px;
+    display: inline-block; margin-bottom: 22px;
+  }
+
+  .orch-item {
+    display: flex; gap: 11px;
+    margin-bottom: 16px;
+    opacity: 0; transform: translateY(6px);
+    transition: all 0.4s ease;
+  }
+  .orch-item.show { opacity: 1; transform: translateY(0); }
+
+  .orch-item-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .orch-item-icon.queued { background: rgba(139,143,167,0.15); color: var(--text-dim); }
+  .orch-item-icon.running {
+    background: rgba(253,203,110,0.2); color: var(--orange);
+    animation: spin 1.5s linear infinite;
+  }
+  .orch-item-icon.done { background: rgba(0,184,148,0.2); color: var(--green); animation: none; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .orch-item-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .orch-item-desc { font-size: 12px; color: var(--text-dim); }
+
+  .orch-right {
+    flex: 1; padding: 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .agent-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px;
+    flex: 1; display: flex; flex-direction: column;
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.5s ease;
+  }
+  .agent-card.show { opacity: 1; transform: translateY(0); }
+
+  .agent-card-header {
+    display: flex; align-items: center;
+    gap: 11px; margin-bottom: 12px;
+  }
+  .agent-card-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .agent-card-title { font-size: 14px; font-weight: 700; }
+  .agent-card-sub { font-size: 12px; color: var(--text-dim); }
+  .agent-status {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .s-running { background: rgba(253,203,110,0.15); color: var(--orange); }
+  .s-done { background: rgba(0,184,148,0.15); color: var(--green); }
+  .s-queued { background: rgba(139,143,167,0.1); color: var(--text-dim); }
+
+  .agent-console {
+    flex: 1; background: #090b12; border-radius: 8px;
+    padding: 11px 13px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; line-height: 1.85; overflow: hidden;
+  }
+  .log-line { display: flex; gap: 10px; opacity: 0; transition: opacity 0.3s; }
+  .log-line.show { opacity: 1; }
+  .log-t { color: var(--text-dim); flex-shrink: 0; }
+  .log-ok { color: var(--green); }
+  .log-info { color: var(--blue); }
+  .log-warn { color: var(--orange); }
+
+  /* ── Scene 4: Initiative Created ── */
+  .initiative-scene {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; background: var(--bg);
+    flex-direction: column; gap: 18px;
+  }
+
+  .init-icon {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: rgba(0,184,148,0.12);
+    border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; color: var(--green);
+    box-shadow: 0 0 30px var(--green-glow);
+    opacity: 0; transform: scale(0.7);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .init-icon.show { opacity: 1; transform: scale(1); }
+
+  .init-title {
+    font-size: 24px; font-weight: 700; text-align: center;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.5s ease 0.15s;
+  }
+  .init-title.show { opacity: 1; transform: translateY(0); }
+
+  .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .init-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; width: 640px;
+    opacity: 0; transform: translateY(14px);
+    transition: all 0.5s ease 0.25s;
+  }
+  .init-card.show { opacity: 1; transform: translateY(0); }
+
+  .init-card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .jira-logo {
+    width: 30px; height: 30px; background: #2684ff;
+    border-radius: 7px; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; font-size: 13px; color: white;
+    flex-shrink: 0;
+  }
+  .epic-key {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: #2684ff; background: rgba(38,132,255,0.1);
+    padding: 3px 10px; border-radius: 5px; flex-shrink: 0;
+  }
+  .epic-name { font-size: 15px; font-weight: 700; flex: 1; }
+  .epic-status {
+    background: rgba(0,184,148,0.15); color: var(--green);
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .init-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin-bottom: 16px;
+  }
+  .init-stat {
+    background: var(--surface-2); border-radius: 10px; padding: 14px; text-align: center;
+    opacity: 0; transform: translateY(8px); transition: all 0.4s ease;
+  }
+  .init-stat.show { opacity: 1; transform: translateY(0); }
+  .init-stat-val { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .init-stat-lbl { font-size: 11px; color: var(--text-dim); }
+
+  .init-next {
+    background: var(--surface-2); border-radius: 10px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 13px;
+    opacity: 0; transform: translateY(8px); transition: all 0.4s ease;
+  }
+  .init-next.show { opacity: 1; transform: translateY(0); }
+  .init-next-icon { font-size: 22px; flex-shrink: 0; }
+  .init-next-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .init-next-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
 
   /* ── Progress Bar ── */
   .progress-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    height: 3px;
+    position: fixed; bottom: 0; left: 0; height: 3px;
     background: linear-gradient(90deg, var(--accent), var(--green));
-    transition: width 0.5s ease;
-    z-index: 100;
+    transition: width 0.5s ease; z-index: 100;
   }
 
   /* ── Scene Label ── */
   .scene-label {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-dim);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    z-index: 100;
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; font-weight: 600; color: var(--text-dim);
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.5s ease; z-index: 100;
   }
   .scene-label.show { opacity: 1; }
+
   .back-link {
     position: fixed; top: 16px; left: 20px; z-index: 200;
     font-size: 13px; font-weight: 600; color: var(--text-dim);
@@ -643,68 +517,32 @@
 
   /* ── Navigation Controls ── */
   .nav-controls {
-    position: fixed;
-    bottom: 28px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    z-index: 100;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 16px;
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   }
   .nav-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 18px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
   }
   .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
   .nav-btn:disabled { opacity: 0.3; cursor: default; }
-  .nav-btn.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-  }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
   .nav-btn.primary:hover:not(:disabled) { background: #5a4bd6; border-color: #5a4bd6; }
-  .nav-dots {
-    display: flex;
-    gap: 8px;
-    padding: 0 8px;
-  }
+  .nav-dots { display: flex; gap: 8px; padding: 0 8px; }
   .nav-dot {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    background: var(--border);
-    transition: all 0.3s ease;
-    cursor: pointer;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); transition: all 0.3s ease; cursor: pointer;
   }
-  .nav-dot.active {
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
-  }
-  .nav-dot.done {
-    background: var(--green);
-  }
+  .nav-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  .nav-dot.done { background: var(--green); }
   .nav-scene-label {
-    font-size: 12px;
-    color: var(--text-dim);
-    min-width: 60px;
-    text-align: center;
-    font-weight: 500;
+    font-size: 12px; color: var(--text-dim);
+    min-width: 60px; text-align: center; font-weight: 500;
   }
 </style>
 </head>
@@ -714,202 +552,222 @@
 
 <div class="scene-container">
 
-  <!-- SCENE 1: Team is designing with a currently recommended technology -->
+  <!-- SCENE 1: Teams — Platform Intelligence proactively reaches out -->
   <div class="scene active" id="scene1">
-    <div class="jira-board">
-      <div class="jira-topbar">
-        <div class="jira-logo">J</div>
-        <div class="jira-topbar-title">Jira Software</div>
-        <div class="jira-topbar-path">Payments Team / Sprint 18</div>
-      </div>
-      <div class="jira-content">
-        <div class="jira-sidebar">
-          <div class="jira-sidebar-label">Planning</div>
-          <div class="jira-sidebar-item">Backlog</div>
-          <div class="jira-sidebar-item active">Active Sprint</div>
-          <div class="jira-sidebar-item">Board</div>
-          <div class="jira-sidebar-label">Development</div>
-          <div class="jira-sidebar-item">Code</div>
-          <div class="jira-sidebar-item">Releases</div>
+    <div class="teams-window">
+      <div class="teams-sidebar">
+        <div class="teams-sidebar-top">
+          <div class="teams-org-name">Contoso Corp</div>
+          <div class="teams-user-status">● Sarah Chen</div>
         </div>
-        <div class="jira-main">
-          <div class="jira-ticket-header">
-            <div class="jira-ticket-key">PAY-2103</div>
-            <div class="jira-ticket-title">Build event streaming pipeline for transaction events</div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">🔔</span>Activity</div>
+        <div class="teams-nav-item active"><span class="teams-nav-icon">💬</span>Chat</div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">👥</span>Teams</div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">📅</span>Calendar</div>
+        <div class="teams-sidebar-section">Direct Messages</div>
+        <div class="teams-dm-item active">
+          <div class="teams-dm-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe);">🧭</div>
+          <div class="teams-dm-name">Platform Intelligence</div>
+          <div class="teams-dm-badge">1</div>
+        </div>
+        <div class="teams-dm-item">
+          <div class="teams-dm-avatar" style="background:#2d5f8f;">JL</div>
+          <div class="teams-dm-name">James Liu</div>
+        </div>
+        <div class="teams-dm-item">
+          <div class="teams-dm-avatar" style="background:#5a3d7a;">AP</div>
+          <div class="teams-dm-name">Anya Petrova</div>
+        </div>
+      </div>
+      <div class="teams-main">
+        <div class="teams-chat-header">
+          <div class="teams-chat-header-avatar">🧭</div>
+          <div>
+            <div class="teams-chat-header-name">Platform Intelligence</div>
+            <div class="teams-chat-header-status">Active now</div>
           </div>
-          <div class="jira-ticket-meta">
-            <div class="jira-meta-item"><span class="jira-status">Design</span></div>
-            <div class="jira-meta-item">Assignee: <strong>Marcus Reeves</strong></div>
-            <div class="jira-meta-item">Sprint 18</div>
-            <div class="jira-meta-item">Story Points: 13</div>
-          </div>
-          <div class="jira-desc-label">Description</div>
-          <div class="jira-desc">
-            Design and implement an event streaming pipeline for real-time transaction events. The system will enable downstream services (fraud detection, analytics, notifications) to consume events asynchronously.<br><br>
-            Tech stack (per opinionated stack):<br>
-            <span class="tech-badge"><span class="badge-dot"></span> Apache Kafka — Recommended</span><br><br>
-            Requirements:<br>
-            — Design topic partitioning strategy for <code>transaction.created</code>, <code>transaction.updated</code>, <code>transaction.failed</code><br>
-            — Schema registry with Avro for event contracts<br>
-            — Consumer group patterns for each downstream service<br>
-            — Retention policy and dead letter queue design<br><br>
-            <span style="color: var(--text-dim); font-size: 13px;">⏳ Design phase: ~6 weeks &nbsp;|&nbsp; Started 3 weeks ago</span>
-          </div>
+        </div>
+        <div class="teams-messages" id="chatMessages1"></div>
+        <div class="teams-input-bar">
+          <div class="teams-input" id="chatInput1">Type a message...</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 2: Strategy change hits mid-design -->
+  <!-- SCENE 2: Analyst + Architect Agents work in parallel -->
   <div class="scene" id="scene2">
-    <div class="alert-scene">
-      <div class="timeline-bar" id="timelineBar">
-        <div class="timeline-segment past" style="position:relative;">
-          <div class="timeline-label start">3 weeks ago — Design started</div>
+    <div class="orchestration-scene">
+      <div class="orch-left">
+        <div class="orch-section-label">Orchestrator</div>
+        <div class="orch-agent-icon">🧭</div>
+        <div class="orch-agent-name">Platform Intelligence</div>
+        <div class="orch-agent-tag">AI Orchestrator</div>
+
+        <div class="orch-item" id="orchItem1">
+          <div class="orch-item-icon running" id="orchIcon1">↻</div>
+          <div>
+            <div class="orch-item-title">Research Analyst Agent</div>
+            <div class="orch-item-desc" id="orchDesc1">Scanning 3 codebases...</div>
+          </div>
         </div>
-        <div class="timeline-segment change"></div>
-        <div class="timeline-segment future" style="position:relative;">
-          <div class="timeline-label end">3 weeks remaining</div>
+        <div class="orch-item" id="orchItem2">
+          <div class="orch-item-icon queued" id="orchIcon2">◷</div>
+          <div>
+            <div class="orch-item-title">Architect Agent</div>
+            <div class="orch-item-desc" id="orchDesc2">Queued — awaiting analyst</div>
+          </div>
+        </div>
+        <div class="orch-item" id="orchItem3">
+          <div class="orch-item-icon done">✓</div>
+          <div>
+            <div class="orch-item-title" style="color:var(--green);">Results ready</div>
+            <div class="orch-item-desc">Posting preview to Teams</div>
+          </div>
         </div>
       </div>
 
-      <div class="alert-card" id="alertCard">
-        <div class="alert-header">
-          <div class="alert-icon">⚠</div>
-          <div class="alert-header-text">Technology Strategy Update — Immediate Effect</div>
-          <div class="alert-header-time">Today, 2:30 PM</div>
-        </div>
-        <div class="alert-body">
-          <div class="alert-tech-row">
-            <div class="alert-tech-old">✕ Apache Kafka</div>
-            <div class="alert-tech-arrow">→</div>
-            <div class="alert-tech-new">✓ AWS EventBridge</div>
-          </div>
-          <div class="alert-desc">
-            Effective immediately, Apache Kafka is no longer a recommended technology for new event streaming implementations. Teams should use AWS EventBridge going forward. <strong style="color:var(--red);">No transition period provided.</strong>
-          </div>
-          <div class="alert-impact">
-            <div class="alert-impact-icon">💥</div>
-            <div class="alert-impact-text">
-              <strong>Impact: PAY-2103</strong> — Marcus's team is 3 weeks into a 6-week Kafka design. Redesign from scratch will add ~4 weeks and push the sprint commitment.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCENE 3: AI assistant proactively warns during transition window -->
-  <div class="scene" id="scene3">
-    <div class="teams-scene">
-      <div class="teams-notification" id="teamsNotif">
-        <div class="teams-notif-header">
-          <div class="teams-icon">T</div>
-          <div class="teams-notif-header-text">Microsoft Teams — New Message</div>
-        </div>
-        <div class="teams-notif-body">
-          <div class="teams-notif-sender">
-            <div class="ai-avatar ai-avatar-pulse">🧠</div>
+      <div class="orch-right">
+        <!-- Analyst Agent card -->
+        <div class="agent-card" id="analystCard">
+          <div class="agent-card-header">
+            <div class="agent-card-icon" style="background: rgba(116,185,255,0.15);">🔬</div>
             <div>
-              <div class="sender-name">Tech Strategy Assistant</div>
-              <div class="sender-tag">AI Agent</div>
+              <div class="agent-card-title">Research Analyst Agent</div>
+              <div class="agent-card-sub">Codebase analysis</div>
             </div>
-            <div class="sender-time">Just now</div>
+            <div class="agent-status s-running" id="analystStatus">Running</div>
           </div>
-          <div class="teams-message">
-            Hey Marcus! 👋 Heads up — I noticed you're designing with <span class="warn">Apache Kafka</span> for <span class="ref">PAY-2103</span>.<br><br>
-            The Architecture Review Board has approved a transition to <span class="highlight">AWS EventBridge</span> for event streaming. There's a <span class="warn">2-month transition window</span> so your team has time to adjust.<br><br>
-            Here's why and what it means for your work:
+          <div class="agent-console">
+            <div class="log-line" id="alog1"><span class="log-t">09:14:02</span><span class="log-info">→ Scanning PayCore Service repo...</span></div>
+            <div class="log-line" id="alog2"><span class="log-t">09:14:03</span><span class="log-warn">⚠ Found 27 DynamoDB table references</span></div>
+            <div class="log-line" id="alog3"><span class="log-t">09:14:05</span><span class="log-info">→ Scanning DataSync Pipeline repo...</span></div>
+            <div class="log-line" id="alog4"><span class="log-t">09:14:06</span><span class="log-warn">⚠ Found 12 DynamoDB table references</span></div>
+            <div class="log-line" id="alog5"><span class="log-t">09:14:08</span><span class="log-info">→ Scanning OrderFlow API repo...</span></div>
+            <div class="log-line" id="alog6"><span class="log-t">09:14:09</span><span class="log-warn">⚠ Found 8 DynamoDB table references</span></div>
+            <div class="log-line" id="alog7"><span class="log-t">09:14:10</span><span class="log-ok">✓ Complete — 47 total references across 3 services</span></div>
           </div>
-          <div class="transition-card" id="transitionCard">
-            <div class="transition-card-header">
-              <div class="transition-card-icon">↻</div>
-              <div class="transition-card-title">Transition Window — Kafka → EventBridge</div>
+        </div>
+
+        <!-- Architect Agent card -->
+        <div class="agent-card" id="archCard">
+          <div class="agent-card-header">
+            <div class="agent-card-icon" style="background: rgba(108,92,231,0.2);">🏗</div>
+            <div>
+              <div class="agent-card-title">Architect Agent</div>
+              <div class="agent-card-sub">Migration preview generation</div>
             </div>
-            <div class="transition-detail">
-              <span>Reason:</span>
-              <strong>Cost reduction + native AWS integration</strong>
-            </div>
-            <div class="transition-detail">
-              <span>Announced:</span>
-              <strong>Jan 6, 2026</strong>
-            </div>
-            <div class="transition-detail">
-              <span>Deadline:</span>
-              <strong>Mar 6, 2026 (54 days left)</strong>
-            </div>
-            <div class="transition-detail">
-              <span>Decision by:</span>
-              <strong>Cloud Architecture Team</strong>
-            </div>
-            <div class="transition-progress-bg">
-              <div class="transition-progress-fill" id="transitionProgress"></div>
-            </div>
+            <div class="agent-status s-queued" id="archStatus">Queued</div>
           </div>
-          <div class="teams-actions" id="teamsActions">
-            <button class="teams-btn teams-btn-primary">Show migration guide →</button>
-            <button class="teams-btn teams-btn-secondary">Ask a question</button>
+          <div class="agent-console">
+            <div class="log-line" id="rlog1"><span class="log-t">09:14:11</span><span class="log-info">→ Received analyst report (47 refs, 3 services)</span></div>
+            <div class="log-line" id="rlog2"><span class="log-t">09:14:13</span><span class="log-info">→ Generating Cassandra schema equivalents...</span></div>
+            <div class="log-line" id="rlog3"><span class="log-t">09:14:15</span><span class="log-info">→ Estimating migration work breakdown...</span></div>
+            <div class="log-line" id="rlog4"><span class="log-t">09:14:17</span><span class="log-ok">✓ Draft: 23 Jira tickets, ~145 story points</span></div>
+            <div class="log-line" id="rlog5"><span class="log-t">09:14:18</span><span class="log-ok">✓ Preview ready — flagged for human review</span></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 4: The Better World — Proactive, Transparent, Supported -->
+  <!-- SCENE 3: Results posted back in Teams -->
+  <div class="scene" id="scene3">
+    <div class="teams-window">
+      <div class="teams-sidebar">
+        <div class="teams-sidebar-top">
+          <div class="teams-org-name">Contoso Corp</div>
+          <div class="teams-user-status">● Sarah Chen</div>
+        </div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">🔔</span>Activity</div>
+        <div class="teams-nav-item active"><span class="teams-nav-icon">💬</span>Chat</div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">👥</span>Teams</div>
+        <div class="teams-nav-item"><span class="teams-nav-icon">📅</span>Calendar</div>
+        <div class="teams-sidebar-section">Direct Messages</div>
+        <div class="teams-dm-item active">
+          <div class="teams-dm-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe);">🧭</div>
+          <div class="teams-dm-name">Platform Intelligence</div>
+        </div>
+        <div class="teams-dm-item">
+          <div class="teams-dm-avatar" style="background:#2d5f8f;">JL</div>
+          <div class="teams-dm-name">James Liu</div>
+        </div>
+        <div class="teams-dm-item">
+          <div class="teams-dm-avatar" style="background:#5a3d7a;">AP</div>
+          <div class="teams-dm-name">Anya Petrova</div>
+        </div>
+      </div>
+      <div class="teams-main">
+        <div class="teams-chat-header">
+          <div class="teams-chat-header-avatar">🧭</div>
+          <div>
+            <div class="teams-chat-header-name">Platform Intelligence</div>
+            <div class="teams-chat-header-status">Active now</div>
+          </div>
+        </div>
+        <div class="teams-messages" id="chatMessages3">
+          <!-- Faded history -->
+          <div class="chat-msg show" style="opacity:0.28;">
+            <div class="msg-avatar agent">🧭</div>
+            <div class="msg-body">
+              <div class="msg-sender">Platform Intelligence · earlier</div>
+              <div class="msg-text">Hi Sarah 👋 I noticed 3 of your services are using DynamoDB — now a non-approved tech. The approved alternative is Apache Cassandra. Would you like a transition plan?</div>
+            </div>
+          </div>
+          <div class="chat-msg show user-msg" style="opacity:0.28;">
+            <div class="msg-avatar user">SC</div>
+            <div class="msg-body">
+              <div class="msg-sender">Sarah Chen · earlier</div>
+              <div class="msg-text">Yes, please create a plan</div>
+            </div>
+          </div>
+          <div class="chat-msg show" style="opacity:0.28;">
+            <div class="msg-avatar agent">🧭</div>
+            <div class="msg-body">
+              <div class="msg-sender">Platform Intelligence · earlier</div>
+              <div class="msg-text">On it! Spinning up a Research Analyst Agent and an Architect Agent to analyze your codebases. I'll share the preview here shortly.</div>
+            </div>
+          </div>
+        </div>
+        <div class="teams-input-bar">
+          <div class="teams-input" id="chatInput3">Type a message...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Initiative Created -->
   <div class="scene" id="scene4">
-    <div class="outcome-scene">
-      <div class="outcome-title" id="outcomeTitle">Proactive <span class="gradient">Technology Transition Engine</span></div>
-
-      <div class="flow-diagram" id="flowDiagram">
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: var(--surface-2); border: 1px solid var(--border);">📋</div>
-          Strategy change announced
+    <div class="initiative-scene">
+      <div class="init-icon" id="initIcon">✓</div>
+      <div class="init-title" id="initTitle">Initiative <span class="gradient">Created</span></div>
+      <div class="init-card" id="initCard">
+        <div class="init-card-header">
+          <div class="jira-logo">J</div>
+          <div class="epic-key">PAY-EPIC-47</div>
+          <div class="epic-name">DynamoDB → Apache Cassandra Migration</div>
+          <div class="epic-status">OPEN</div>
         </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: rgba(253,203,110,0.2);">⏳</div>
-          Transition window starts
+        <div class="init-stats">
+          <div class="init-stat" id="istat1">
+            <div class="init-stat-val" style="color:var(--blue);">23</div>
+            <div class="init-stat-lbl">Jira Tickets Generated</div>
+          </div>
+          <div class="init-stat" id="istat2">
+            <div class="init-stat-val" style="color:var(--orange);">145</div>
+            <div class="init-stat-lbl">Story Points Estimated</div>
+          </div>
+          <div class="init-stat" id="istat3">
+            <div class="init-stat-val" style="color:var(--accent);">3</div>
+            <div class="init-stat-lbl">Sprints Projected</div>
+          </div>
         </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: rgba(108,92,231,0.3);">🧠</div>
-          AI alerts affected teams
-        </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: rgba(0,184,148,0.2);">✓</div>
-          Knowledge base grows
-        </div>
-      </div>
-
-      <div class="feedback-loop" id="feedbackLoop">
-        <svg width="700" height="44" viewBox="0 0 700 44">
-          <defs><marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#00b894"/></marker></defs>
-          <path d="M610 4C650 4,680 20,680 30C680 40,650 42,610 42L90 42C50 42,20 40,20 30C20 20,50 4,90 4" fill="none" stroke="#00b894" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)" opacity="0.5"/>
-          <text x="350" y="36" text-anchor="middle" fill="#00b894" font-size="11" font-family="DM Sans" font-weight="600">↩ Q&amp;A interactions build knowledge base — less dependency on support staff over time</text>
-        </svg>
-      </div>
-
-      <div class="outcome-cards" id="outcomeCards">
-        <div class="outcome-card">
-          <div class="outcome-card-icon" style="background: rgba(253,203,110,0.15);">⏳</div>
-          <div class="outcome-card-title">Lead Time</div>
-          <div class="outcome-card-desc">Changes announced with transition windows longer than typical design cycles</div>
-        </div>
-        <div class="outcome-card">
-          <div class="outcome-card-icon" style="background: rgba(108,92,231,0.15);">📢</div>
-          <div class="outcome-card-title">Transparency</div>
-          <div class="outcome-card-desc">Clear reasoning from the decision-makers — not AI-generated justifications</div>
-        </div>
-        <div class="outcome-card">
-          <div class="outcome-card-icon" style="background: rgba(0,184,148,0.15);">🧠</div>
-          <div class="outcome-card-title">Proactive Alerts</div>
-          <div class="outcome-card-desc">AI detects affected work across Jira, Confluence, and code — notifies teams before they're stuck</div>
-        </div>
-        <div class="outcome-card">
-          <div class="outcome-card-icon" style="background: rgba(116,185,255,0.15);">📚</div>
-          <div class="outcome-card-title">Self-Building Support</div>
-          <div class="outcome-card-desc">Every Q&A becomes knowledge — support scales without scaling the team</div>
+        <div class="init-next" id="initNext">
+          <div class="init-next-icon">🤖</div>
+          <div>
+            <div class="init-next-title">Development agents are ready to begin</div>
+            <div class="init-next-desc">Approve the initiative in Jira to kick off the migration. All 23 tickets include Cassandra schema previews and are ready for your team's review.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -931,16 +789,17 @@
 </div>
 
 <script>
-  const scenes = ['scene1', 'scene2', 'scene3', 'scene4'];
+  const scenes = ['scene1','scene2','scene3','scene4'];
   const labels = [
-    'Scene 1 — Team is 3 weeks into designing with a recommended technology',
-    'Scene 2 — Strategy change hits mid-design with no warning',
-    'Scene 3 — The better way: AI assistant warns during transition window',
-    'Scene 4 — Proactive technology transition engine'
+    'Scene 1 — Platform Intelligence detects non-approved technology in use',
+    'Scene 2 — Analyst & Architect Agents analyze and draft a migration plan',
+    'Scene 3 — Migration preview delivered, ready for your decision',
+    'Scene 4 — Initiative created, development agents ready to begin'
   ];
 
   let currentScene = 0;
   let animating = false;
+  let skipRequested = false;
 
   const sceneLabel = document.getElementById('sceneLabel');
   const progressBar = document.getElementById('progressBar');
@@ -948,16 +807,15 @@
   const nextBtn = document.getElementById('nextBtn');
   const navLabel = document.getElementById('navLabel');
 
-  function setProgress(pct) {
-    progressBar.style.width = pct + '%';
-  }
+  function show(id) { const el = document.getElementById(id); if (el) el.classList.add('show'); }
+  function hide(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
+  function setProgress(pct) { progressBar.style.width = pct + '%'; }
 
   function updateNav() {
     prevBtn.disabled = currentScene === 0 || animating;
-    nextBtn.disabled = animating;
-    nextBtn.textContent = currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →';
+    nextBtn.disabled = false;
+    nextBtn.textContent = animating ? '⏩ Skip' : (currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →');
     navLabel.textContent = (currentScene + 1) + ' / ' + scenes.length;
-
     for (let i = 0; i < scenes.length; i++) {
       const dot = document.getElementById('dot' + i);
       dot.className = 'nav-dot';
@@ -976,61 +834,278 @@
   }
 
   async function sleep(ms) {
+    if (skipRequested) return;
     return new Promise(r => setTimeout(r, ms));
   }
 
-  function resetAllAnimations() {
-    document.getElementById('timelineBar').classList.remove('show');
-    document.getElementById('alertCard').classList.remove('show');
-    document.getElementById('teamsNotif').classList.remove('show');
-    document.getElementById('transitionCard').classList.remove('show');
-    document.getElementById('transitionProgress').style.width = '0%';
-    document.getElementById('teamsActions').classList.remove('show');
-    document.getElementById('outcomeTitle').classList.remove('show');
-    document.getElementById('flowDiagram').classList.remove('show');
-    document.getElementById('feedbackLoop').classList.remove('show');
-    document.getElementById('outcomeCards').classList.remove('show');
+  /* ── Chat helpers ── */
+  function addMsg(containerId, opts) {
+    const container = document.getElementById(containerId);
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg' + (opts.user ? ' user-msg' : '') + (opts.cls ? ' ' + opts.cls : '');
+    const avatarClass = opts.user ? 'user' : 'agent';
+    msg.innerHTML = `
+      <div class="msg-avatar ${avatarClass}">${opts.avatar}</div>
+      <div class="msg-body">
+        ${opts.sender ? `<div class="msg-sender">${opts.sender}</div>` : ''}
+        <div class="msg-text">${opts.html}</div>
+        ${opts.card || ''}
+        ${opts.actions || ''}
+      </div>`;
+    container.appendChild(msg);
+    requestAnimationFrame(() => requestAnimationFrame(() => msg.classList.add('show')));
+    container.scrollTop = container.scrollHeight;
+    return msg;
   }
 
+  function addTyping(containerId, cls) {
+    const container = document.getElementById(containerId);
+    const t = document.createElement('div');
+    t.className = 'typing-msg' + (cls ? ' ' + cls : '');
+    t.innerHTML = `
+      <div class="msg-avatar agent">🧭</div>
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>`;
+    container.appendChild(t);
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+    container.scrollTop = container.scrollHeight;
+    return t;
+  }
+
+  async function typeIntoInput(inputId, text, speed = 22) {
+    const el = document.getElementById(inputId);
+    el.classList.add('typing');
+    if (skipRequested) {
+      el.textContent = text;
+    } else {
+      el.textContent = '';
+      for (const char of text) {
+        el.textContent += char;
+        await sleep(speed);
+        if (skipRequested) { el.textContent = text; break; }
+      }
+    }
+    await sleep(speed * 8);
+    el.textContent = 'Type a message...';
+    el.classList.remove('typing');
+  }
+
+  /* ── Reset ── */
+  function resetAllAnimations() {
+    // Scene 1 chat
+    const c1 = document.getElementById('chatMessages1');
+    if (c1) c1.innerHTML = '';
+
+    // Scene 3 chat — remove only dynamically added messages
+    const c3 = document.getElementById('chatMessages3');
+    if (c3) c3.querySelectorAll('.dynamic').forEach(m => m.remove());
+
+    // Scene 2 orchestration
+    ['orchItem1','orchItem2','orchItem3'].forEach(hide);
+    const i1 = document.getElementById('orchIcon1');
+    if (i1) { i1.className = 'orch-item-icon running'; i1.textContent = '↻'; }
+    const i2 = document.getElementById('orchIcon2');
+    if (i2) { i2.className = 'orch-item-icon queued'; i2.textContent = '◷'; }
+    const d1 = document.getElementById('orchDesc1');
+    if (d1) d1.textContent = 'Scanning 3 codebases...';
+    const d2 = document.getElementById('orchDesc2');
+    if (d2) d2.textContent = 'Queued — awaiting analyst';
+
+    hide('analystCard'); hide('archCard');
+    const as = document.getElementById('analystStatus');
+    if (as) { as.textContent = 'Running'; as.className = 'agent-status s-running'; }
+    const rs = document.getElementById('archStatus');
+    if (rs) { rs.textContent = 'Queued'; rs.className = 'agent-status s-queued'; }
+    ['alog1','alog2','alog3','alog4','alog5','alog6','alog7'].forEach(hide);
+    ['rlog1','rlog2','rlog3','rlog4','rlog5'].forEach(hide);
+
+    // Scene 4
+    ['initIcon','initTitle','initCard','istat1','istat2','istat3','initNext'].forEach(hide);
+  }
+
+  /* ── Scene Animations ── */
   async function animateScene(index) {
+    skipRequested = false;
     animating = true;
     updateNav();
 
     if (index === 0) {
-      // Scene 1: just show Jira board, no extra animations needed
       showScene(0);
+      const C = 'chatMessages1';
+      await sleep(500);
+
+      // Agent message 1 — DynamoDB issue notice
+      const t1 = addTyping(C);
+      await sleep(1600);
+      t1.remove();
+      addMsg(C, {
+        avatar: '🧭',
+        sender: 'Platform Intelligence · AI Agent',
+        html: `Hi Sarah 👋 I've been monitoring your team's active projects. I noticed that several of your services are using <span class="warn">DynamoDB</span>, which was recently marked as a <span class="warn">non-approved technology option</span>.<br><br>The approved alternative going forward is <span class="good">Apache Cassandra</span>.`
+      });
+      await sleep(700);
+
+      // App impact card
+      addMsg(C, {
+        avatar: '🧭',
+        sender: '',
+        html: 'Here are the affected services I found:',
+        card: `<div class="app-impact-card">
+          <div class="app-impact-title">Using DynamoDB (non-approved)</div>
+          <div class="app-row"><div class="app-row-name">PayCore Service</div><div class="app-row-badge">27 references</div></div>
+          <div class="app-row"><div class="app-row-name">DataSync Pipeline</div><div class="app-row-badge">12 references</div></div>
+          <div class="app-row"><div class="app-row-name">OrderFlow API</div><div class="app-row-badge">8 references</div></div>
+        </div>`
+      });
+      await sleep(700);
+
+      // Agent asks about plan
+      addMsg(C, {
+        avatar: '🧭',
+        sender: '',
+        html: 'Would you like me to kick off a transition plan? I can spin up agents to analyse your codebases and draft a full migration preview.',
+        actions: `<div class="chat-action-row" id="scene1Btns">
+          <button class="chat-action-btn primary">Yes, create a plan</button>
+          <button class="chat-action-btn secondary">Not now</button>
+        </div>`
+      });
+      await sleep(350);
+      show('scene1Btns');
+      await sleep(2000);
+
+      // User responds
+      await typeIntoInput('chatInput1', 'Yes, please create a plan', 22);
+      addMsg(C, { user: true, avatar: 'SC', sender: 'Sarah Chen', html: 'Yes, please create a plan' });
+      await sleep(500);
+
+      // Agent confirms
+      const t2 = addTyping(C);
+      await sleep(1300);
+      t2.remove();
+      addMsg(C, {
+        avatar: '🧭',
+        sender: 'Platform Intelligence',
+        html: `On it! I'm spinning up a <span class="good">Research Analyst Agent</span> and an <span class="good">Architect Agent</span> to analyse your codebases and draft a migration preview.<br><br>I'll share the results here shortly — this will be a preview that needs your review before any work begins.`
+      });
     }
 
     else if (index === 1) {
       showScene(1);
+      await sleep(300);
+
+      // Analyst dispatched
+      show('orchItem1');
+      show('analystCard');
       await sleep(400);
-      document.getElementById('timelineBar').classList.add('show');
+      for (let i = 1; i <= 7; i++) {
+        show('alog' + i);
+        await sleep(i === 7 ? 300 : 440);
+      }
+      // Analyst done
+      document.getElementById('analystStatus').textContent = 'Complete';
+      document.getElementById('analystStatus').className = 'agent-status s-done';
+      document.getElementById('orchIcon1').className = 'orch-item-icon done';
+      document.getElementById('orchIcon1').textContent = '✓';
+      document.getElementById('orchDesc1').textContent = '47 total references found';
       await sleep(600);
-      document.getElementById('alertCard').classList.add('show');
+
+      // Architect starts
+      const oi2 = document.getElementById('orchIcon2');
+      oi2.className = 'orch-item-icon running';
+      oi2.textContent = '↻';
+      document.getElementById('orchDesc2').textContent = 'Generating migration preview...';
+      document.getElementById('archStatus').textContent = 'Running';
+      document.getElementById('archStatus').className = 'agent-status s-running';
+      show('orchItem2');
+      show('archCard');
+      await sleep(350);
+      for (let i = 1; i <= 5; i++) {
+        show('rlog' + i);
+        await sleep(i === 5 ? 300 : 500);
+      }
+      // Architect done
+      document.getElementById('archStatus').textContent = 'Complete';
+      document.getElementById('archStatus').className = 'agent-status s-done';
+      document.getElementById('orchIcon2').className = 'orch-item-icon done';
+      document.getElementById('orchIcon2').textContent = '✓';
+      await sleep(500);
+      show('orchItem3');
     }
 
     else if (index === 2) {
       showScene(2);
-      await sleep(400);
-      document.getElementById('teamsNotif').classList.add('show');
-      await sleep(1200);
-      document.getElementById('transitionCard').classList.add('show');
-      await sleep(500);
-      document.getElementById('transitionProgress').style.width = '25%';
+      const C = 'chatMessages3';
       await sleep(600);
-      document.getElementById('teamsActions').classList.add('show');
+
+      const t1 = addTyping(C, 'dynamic');
+      await sleep(1200);
+      t1.remove();
+
+      // Results card message
+      const resultsEl = document.createElement('div');
+      resultsEl.className = 'chat-msg dynamic';
+      resultsEl.innerHTML = `
+        <div class="msg-avatar agent">🧭</div>
+        <div class="msg-body">
+          <div class="msg-sender">Platform Intelligence · AI Agent</div>
+          <div class="msg-text">Here's the migration preview from our agents. <strong>Note:</strong> this is a draft — human review is required before any work begins.</div>
+          <div class="app-impact-card" style="margin-top:9px;">
+            <div class="app-impact-title">Migration Preview — DynamoDB → Apache Cassandra</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:13px;">
+              <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:var(--blue);">23</div>
+                <div style="font-size:11px;color:var(--text-dim);">Jira Tickets</div>
+              </div>
+              <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:var(--orange);">145</div>
+                <div style="font-size:11px;color:var(--text-dim);">Story Points</div>
+              </div>
+              <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:var(--accent);">3</div>
+                <div style="font-size:11px;color:var(--text-dim);">Sprints Est.</div>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:8px;">Task preview for development agents</div>
+            <div style="font-size:12.5px;line-height:2;font-family:'JetBrains Mono',monospace;">
+              <div style="color:var(--blue);">● Epic: DynamoDB → Cassandra Migration (PAY-EPIC-47)</div>
+              <div style="padding-left:14px;color:var(--text-dim);">↳ Set up Cassandra clusters &amp; schema — 8 pts</div>
+              <div style="padding-left:14px;color:var(--text-dim);">↳ Migrate PayCore Service — 55 pts</div>
+              <div style="padding-left:14px;color:var(--text-dim);">↳ Migrate DataSync Pipeline — 34 pts</div>
+              <div style="padding-left:14px;color:var(--text-dim);">↳ Migrate OrderFlow API — 21 pts</div>
+              <div style="padding-left:14px;color:var(--text-dim);">↳ Data migration scripts &amp; validation — 27 pts</div>
+            </div>
+          </div>
+          <div class="chat-action-row" id="scene3Btns" style="margin-top:10px;">
+            <button class="chat-action-btn primary">Turn into Initiative</button>
+            <button class="chat-action-btn secondary">Review first</button>
+          </div>
+        </div>`;
+      document.getElementById(C).appendChild(resultsEl);
+      requestAnimationFrame(() => requestAnimationFrame(() => resultsEl.classList.add('show')));
+      document.getElementById(C).scrollTop = document.getElementById(C).scrollHeight;
+      await sleep(700);
+      document.getElementById('scene3Btns').classList.add('show');
     }
 
     else if (index === 3) {
       showScene(3);
-      await sleep(300);
-      document.getElementById('outcomeTitle').classList.add('show');
-      await sleep(400);
-      document.getElementById('flowDiagram').classList.add('show');
-      await sleep(500);
-      document.getElementById('feedbackLoop').classList.add('show');
-      await sleep(500);
-      document.getElementById('outcomeCards').classList.add('show');
+      await sleep(350);
+      show('initIcon');
+      await sleep(280);
+      show('initTitle');
+      await sleep(280);
+      show('initCard');
+      await sleep(380);
+      show('istat1');
+      await sleep(130);
+      show('istat2');
+      await sleep(130);
+      show('istat3');
+      await sleep(280);
+      show('initNext');
     }
 
     animating = false;
@@ -1045,9 +1120,8 @@
   }
 
   async function goToNext() {
-    if (animating) return;
+    if (animating) { skipRequested = true; return; }
     if (currentScene === scenes.length - 1) {
-      // Replay
       resetAllAnimations();
       currentScene = 0;
       await animateScene(0);
@@ -1065,18 +1139,11 @@
     await animateScene(currentScene);
   }
 
-  // Keyboard navigation
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      e.preventDefault();
-      goToNext();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goToPrev();
-    }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goToPrev(); }
   });
 
-  // Start on scene 1
   animateScene(0);
 </script>
 </body>

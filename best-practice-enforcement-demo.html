@@ -31,7 +31,6 @@
     --vscode-red: #f38ba8;
     --vscode-comment: #6c7086;
     --vscode-string: #a6e3a1;
-    --teams-purple: #5b5fc7;
     --radius: 12px;
   }
 
@@ -72,142 +71,611 @@
     pointer-events: auto;
   }
 
-  /* ── SCENE 1: VS Code Editor ── */
-  .vscode {
+  /* ── SCENE 1: Agent Takes the Task ── */
+  .agent-task-scene {
+    background: var(--bg);
+    display: flex;
+    height: 100%;
+    gap: 0;
+  }
+
+  .task-panel {
+    width: 340px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 20px;
+  }
+
+  .task-panel-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+  }
+
+  .task-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .task-card-id {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .task-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .task-card-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .task-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(108, 92, 231, 0.15);
+    border: 1px solid rgba(108, 92, 231, 0.3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: #a29bfe;
+    margin-top: 10px;
+    margin-right: 4px;
+  }
+
+  .agent-assignment {
+    background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(108,92,231,0.05));
+    border: 1px solid rgba(108,92,231,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .agent-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .agent-assignment-info { flex: 1; }
+  .agent-assignment-label { font-size: 11px; color: var(--text-dim); margin-bottom: 2px; }
+  .agent-assignment-name { font-size: 13px; font-weight: 700; }
+  .agent-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .agent-console {
+    flex: 1;
     background: var(--vscode-bg);
     display: flex;
     flex-direction: column;
-    height: 100%;
+  }
+  .agent-console-topbar {
+    background: #11111b;
+    padding: 10px 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #313244;
+  }
+  .agent-console-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .agent-console-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
-  .vscode-titlebar {
-    background: #11111b;
-    padding: 8px 16px;
+  /* Thought log */
+  .thought-log {
+    padding: 16px 20px;
+    border-bottom: 1px solid #313244;
+    background: #0d0d1a;
+    min-height: 160px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.8;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .thought-line {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .thought-line.show { opacity: 1; }
+  .thought-prefix { color: var(--text-dim); flex-shrink: 0; }
+  .thought-prefix.think { color: #a29bfe; }
+  .thought-prefix.action { color: var(--green); }
+  .thought-prefix.warn { color: var(--orange); }
+  .thought-text { flex: 1; color: var(--text-dim); }
+  .thought-text.highlight { color: var(--text); }
+  .thought-text .hl { color: var(--green); font-weight: 600; }
+  .thought-text .warn { color: var(--orange); }
+
+  /* Generated code area */
+  .generated-code-label {
+    padding: 10px 20px 4px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #313244;
+    background: #181825;
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
-    color: var(--text-dim);
   }
-  .vscode-dots {
-    display: flex; gap: 6px;
-  }
-  .vscode-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-  }
-
-  .vscode-body { display: flex; flex: 1; overflow: hidden; }
-
-  .vscode-sidebar-icons {
-    width: 48px;
-    background: var(--vscode-sidebar);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 12px;
-    gap: 4px;
-  }
-  .vscode-sidebar-icon {
-    width: 40px; height: 40px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 8px;
-    font-size: 16px;
-    color: var(--text-dim);
-    cursor: default;
-  }
-  .vscode-sidebar-icon.active {
-    color: var(--text);
-    border-left: 2px solid var(--accent);
-  }
-
-  .vscode-explorer {
-    width: 220px;
-    background: var(--vscode-sidebar);
-    border-right: 1px solid #313244;
-    padding: 12px 0;
-  }
-  .vscode-explorer-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    padding: 0 16px 10px;
+  .gen-badge {
+    font-size: 10px;
+    background: rgba(0,184,148,0.15);
+    color: var(--green);
+    border: 1px solid rgba(0,184,148,0.3);
+    border-radius: 5px;
+    padding: 1px 7px;
+    text-transform: none;
+    letter-spacing: 0;
     font-weight: 600;
   }
-  .vscode-file {
-    padding: 4px 16px 4px 28px;
-    font-size: 13px;
-    font-family: 'DM Sans', sans-serif;
-    color: var(--text-dim);
-    cursor: default;
-  }
-  .vscode-file.active { background: var(--vscode-active); color: var(--text); }
-  .vscode-folder {
-    padding: 4px 16px;
-    font-size: 13px;
-    color: var(--text-dim);
-  }
-  .vscode-folder::before { content: '📁 '; font-size: 12px; }
 
-  .vscode-editor { flex: 1; display: flex; flex-direction: column; }
-
-  .vscode-tabs {
-    display: flex;
-    background: #11111b;
-    border-bottom: 1px solid #313244;
-  }
-  .vscode-tab {
-    padding: 10px 20px;
-    font-size: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    color: var(--text-dim);
-    border-right: 1px solid #313244;
-    cursor: default;
-  }
-  .vscode-tab.active {
-    background: var(--vscode-bg);
-    color: var(--text);
-    border-top: 2px solid var(--accent);
-  }
-
-  .vscode-code-area {
+  .generated-code {
     flex: 1;
-    padding: 16px 0;
+    padding: 14px 0;
     overflow: hidden;
-    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.65;
   }
-
   .code-line {
     display: flex;
     align-items: flex-start;
     padding: 1px 0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    line-height: 1.65;
   }
   .line-num {
-    width: 50px;
+    width: 48px;
     text-align: right;
     padding-right: 16px;
     color: #45475a;
     user-select: none;
     flex-shrink: 0;
   }
-  .line-content {
-    flex: 1;
-    white-space: pre;
-  }
+  .line-content { flex: 1; white-space: pre; }
 
-  .code-line.new-line {
+  .code-line.gen-line {
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
   }
-  .code-line.new-line.show { opacity: 1; }
+  .code-line.gen-line.show { opacity: 1; }
 
+  /* ── SCENE 2: Agent Self-Enforcement ── */
+  .self-enforce-scene {
+    background: var(--bg);
+    display: flex;
+    height: 100%;
+  }
+
+  .code-review-panel {
+    flex: 1;
+    background: var(--vscode-bg);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .code-review-topbar {
+    background: #11111b;
+    padding: 10px 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    border-bottom: 1px solid #313244;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .agent-review-panel {
+    width: 400px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .agent-review-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2);
+  }
+  .agent-review-title { font-weight: 700; font-size: 13px; }
+  .agent-review-sub { font-size: 11px; color: var(--text-dim); }
+
+  .review-checks {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .review-check {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .review-check.show { opacity: 1; transform: translateX(0); }
+  .review-check.auto-fix {
+    border-color: rgba(0, 184, 148, 0.4);
+    background: rgba(0, 184, 148, 0.05);
+  }
+
+  .review-check-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .review-check-info { flex: 1; }
+  .review-check-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .review-check-detail { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+  .review-check-detail .auto { color: var(--green); font-weight: 600; }
+
+  .auto-fix-tag {
+    font-size: 10px;
+    background: rgba(0,184,148,0.15);
+    color: var(--green);
+    border: 1px solid rgba(0,184,148,0.3);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .code-diff-block {
+    background: var(--vscode-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .code-diff-block.show { opacity: 1; }
+  .diff-add { color: var(--green); }
+  .diff-remove { color: var(--vscode-red); opacity: 0.6; }
+  .diff-ctx { color: var(--text-dim); }
+
+  .review-summary {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,184,148,0.05);
+    border-radius: 0 0 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green);
+    display: flex; align-items: center; gap: 8px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .review-summary.show { opacity: 1; }
+
+  /* ── SCENE 3: Human Review PR ── */
+  .human-review-scene {
+    background: var(--bg);
+    display: flex;
+    height: 100%;
+  }
+
+  .pr-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 16px;
+  }
+
+  .pr-header-row {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .github-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #24292e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .pr-title-text { font-size: 18px; font-weight: 700; }
+  .pr-meta { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+  .pr-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .pr-badge.green {
+    background: rgba(0, 184, 148, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(0, 184, 148, 0.3);
+  }
+
+  .pr-checks-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .pr-checks-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2);
+  }
+
+  .pr-check-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pr-check-item.show { opacity: 1; transform: translateX(0); }
+  .pr-check-item:last-child { border-bottom: none; }
+  .pr-check-icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .pr-check-icon.pass { background: rgba(0,184,148,0.15); color: var(--green); }
+  .pr-check-info { flex: 1; }
+  .pr-check-name { font-size: 12px; font-weight: 600; }
+  .pr-check-detail { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+  .pr-check-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(0,184,148,0.1);
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .pr-check-tag.agent {
+    background: rgba(108, 92, 231, 0.1);
+    color: #a29bfe;
+  }
+
+  .human-review-sidebar {
+    width: 340px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .human-sidebar-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2);
+  }
+  .human-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0984e3, #74b9ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+  }
+  .human-sidebar-title { font-weight: 600; font-size: 13px; }
+  .human-sidebar-sub { font-size: 11px; color: var(--text-dim); }
+
+  .human-review-body {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .review-role-note {
+    background: rgba(108, 92, 231, 0.08);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .review-role-note.show { opacity: 1; }
+  .review-role-note strong { color: var(--text); }
+
+  .human-comment {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .human-comment.show { opacity: 1; transform: translateY(0); }
+
+  .comment-bubble {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .comment-meta { font-size: 11px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500; }
+
+  .approve-btn-row {
+    display: flex; gap: 8px; margin-top: 4px;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.2s;
+  }
+  .approve-btn-row.show { opacity: 1; }
+  .approve-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .approve-btn.primary { background: var(--green); color: #0f1117; }
+  .approve-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+  /* ── SCENE 4: New Mental Model ── */
+  .mental-model-scene {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    flex-direction: column;
+    gap: 32px;
+    padding: 40px;
+  }
+
+  .model-title {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.6s ease;
+  }
+  .model-title.show { opacity: 1; transform: translateY(0); }
+  .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .model-comparison {
+    display: flex;
+    gap: 24px;
+    opacity: 0;
+    transition: all 0.6s ease 0.2s;
+    width: 100%;
+    max-width: 900px;
+  }
+  .model-comparison.show { opacity: 1; }
+
+  .model-col {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .model-col.old-way {
+    opacity: 0.6;
+  }
+  .model-col-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+  }
+  .old-way .model-col-label { color: var(--text-dim); }
+  .new-way .model-col-label { color: var(--green); }
+
+  .model-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .model-step-icon { font-size: 16px; flex-shrink: 0; }
+  .model-step.human-step { background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.15); }
+  .model-step.agent-step { background: rgba(0,184,148,0.08); border: 1px solid rgba(0,184,148,0.2); color: var(--green); }
+  .model-step.review-step { background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.15); color: #a29bfe; }
+
+  .model-arrow {
+    text-align: center;
+    font-size: 18px;
+    color: var(--text-dim);
+    margin: 2px 0;
+    opacity: 0.5;
+  }
+
+  .model-benefits {
+    display: flex;
+    gap: 14px;
+    opacity: 0;
+    transition: all 0.6s ease 0.5s;
+    width: 100%;
+    max-width: 900px;
+  }
+  .model-benefits.show { opacity: 1; }
+
+  .benefit-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .benefit-emoji { font-size: 24px; margin-bottom: 8px; }
+  .benefit-label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .benefit-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── Shared ── */
   .cursor-blink {
     display: inline-block;
-    width: 2px;
-    height: 16px;
+    width: 2px; height: 14px;
     background: var(--text);
     animation: blink 1s step-end infinite;
     vertical-align: text-bottom;
@@ -218,433 +686,6 @@
     50% { opacity: 0; }
   }
 
-  /* ── AI Suggestion Popup ── */
-  .ai-suggestion {
-    position: absolute;
-    right: 24px;
-    top: 80px;
-    width: 380px;
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px var(--accent-glow);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateX(20px) scale(0.95);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    z-index: 10;
-  }
-  .ai-suggestion.show {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-
-  .ai-sugg-header {
-    background: linear-gradient(135deg, var(--accent), #a29bfe);
-    padding: 12px 16px;
-    display: flex; align-items: center; gap: 10px;
-    font-size: 13px; font-weight: 600;
-  }
-  .ai-sugg-icon {
-    width: 26px; height: 26px; border-radius: 50%;
-    background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px;
-  }
-
-  .ai-sugg-body {
-    padding: 16px;
-  }
-  .ai-sugg-text {
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text);
-    opacity: 0.9;
-  }
-  .ai-sugg-text .hl { color: var(--green); font-weight: 600; }
-  .ai-sugg-text .warn { color: var(--orange); font-weight: 600; }
-
-  .ai-sugg-code {
-    background: var(--vscode-bg);
-    border-radius: 8px;
-    padding: 12px;
-    margin-top: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    line-height: 1.7;
-    border: 1px solid var(--border);
-    overflow-x: auto;
-  }
-
-  .ai-sugg-footer {
-    display: flex; gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--border);
-  }
-  .ai-sugg-btn {
-    padding: 7px 14px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .ai-sugg-btn-primary { background: var(--accent); color: white; }
-  .ai-sugg-btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-  .ai-sugg-btn-link { background: none; color: var(--vscode-blue); padding: 7px 8px; }
-
-  /* ── Connection badge ── */
-  .connection-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(108, 92, 231, 0.15);
-    border: 1px solid rgba(108, 92, 231, 0.3);
-    border-radius: 6px;
-    padding: 3px 8px;
-    font-size: 11px;
-    color: #a29bfe;
-    margin-top: 10px;
-  }
-
-  /* ── SCENE 2: Proactive Assistant ── */
-  .proactive-scene {
-    background: var(--bg);
-    display: flex;
-    height: 100%;
-  }
-
-  .ide-mini {
-    flex: 1;
-    background: var(--vscode-bg);
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--border);
-  }
-  .ide-mini-topbar {
-    background: #11111b;
-    padding: 10px 16px;
-    font-size: 12px;
-    color: var(--text-dim);
-    display: flex; align-items: center; gap: 8px;
-    border-bottom: 1px solid #313244;
-  }
-  .ide-mini-code {
-    flex: 1;
-    padding: 20px 24px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--text-dim);
-    opacity: 0.5;
-    overflow: hidden;
-  }
-
-  .assistant-panel {
-    width: 400px;
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-  }
-  .assistant-panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 10px;
-  }
-  .assistant-panel-avatar {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), #a29bfe);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px;
-  }
-  .assistant-panel-title { font-weight: 600; font-size: 14px; }
-  .assistant-panel-tag {
-    font-size: 10px;
-    color: var(--green);
-    background: var(--green-glow);
-    padding: 2px 8px;
-    border-radius: 10px;
-    margin-left: auto;
-  }
-
-  .assistant-messages {
-    flex: 1;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    overflow-y: auto;
-  }
-
-  .asst-msg {
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .asst-msg.show { opacity: 1; transform: translateY(0); }
-
-  .asst-msg-bubble {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .asst-msg-bubble.user-bubble {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-    align-self: flex-end;
-    margin-left: 60px;
-  }
-
-  .asst-msg-sender {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-bottom: 5px;
-    font-weight: 500;
-  }
-
-  .sme-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .sme-avatar {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    background: #2d3436;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; color: white;
-  }
-  .sme-info { flex: 1; }
-  .sme-name { font-size: 13px; font-weight: 600; }
-  .sme-role { font-size: 11px; color: var(--text-dim); }
-  .sme-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; }
-  .sme-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
-
-  /* ── SCENE 3: CI/CD Pipeline ── */
-  .cicd-scene {
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 32px;
-  }
-
-  .pr-header {
-    display: flex; align-items: center; gap: 16px;
-    margin-bottom: 24px;
-  }
-  .github-icon {
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    background: #24292e;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-  }
-  .pr-title-section { flex: 1; }
-  .pr-title-text { font-size: 20px; font-weight: 700; }
-  .pr-meta { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
-  .pr-badge {
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    background: rgba(0, 184, 148, 0.15);
-    color: var(--green);
-    border: 1px solid rgba(0, 184, 148, 0.3);
-  }
-
-  .checks-container {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    flex: 1;
-  }
-  .checks-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
-    font-weight: 600;
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  .check-item {
-    display: flex;
-    align-items: center;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    gap: 14px;
-    opacity: 0;
-    transform: translateX(-10px);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .check-item.show {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  .check-item:last-child { border-bottom: none; }
-
-  .check-icon {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px;
-    flex-shrink: 0;
-  }
-  .check-icon.pass { background: rgba(0, 184, 148, 0.15); color: var(--green); }
-  .check-icon.warn { background: var(--orange-glow); color: var(--orange); }
-  .check-icon.running { background: rgba(108, 92, 231, 0.15); color: var(--accent); }
-
-  .check-info { flex: 1; }
-  .check-name { font-size: 13px; font-weight: 600; }
-  .check-detail { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
-
-  .check-status {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-  }
-  .check-status.passed { background: rgba(0,184,148,0.1); color: var(--green); }
-  .check-status.warning { background: var(--orange-glow); color: var(--orange); }
-  .check-status.running { background: rgba(108,92,231,0.1); color: var(--accent); }
-
-  .check-expand {
-    margin: 0 20px 16px;
-    background: var(--surface-2);
-    border-radius: 10px;
-    padding: 14px 16px;
-    font-size: 13px;
-    line-height: 1.6;
-    border-left: 3px solid var(--orange);
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  .check-expand.show { opacity: 1; }
-  .check-expand .hl { color: var(--green); font-weight: 600; }
-
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spinner { animation: spin 1s linear infinite; display: inline-block; }
-
-  /* ── SCENE 4: Synergy View ── */
-  .synergy-scene {
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    flex-direction: column;
-    gap: 28px;
-    padding: 40px;
-  }
-
-  .synergy-title {
-    font-size: 26px;
-    font-weight: 700;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: all 0.6s ease;
-  }
-  .synergy-title.show { opacity: 1; transform: translateY(0); }
-  .synergy-title .gradient {
-    background: linear-gradient(135deg, var(--accent), var(--green));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .synergy-diagram {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    opacity: 0;
-    transition: all 0.6s ease 0.3s;
-  }
-  .synergy-diagram.show { opacity: 1; }
-
-  .synergy-node {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px 24px;
-    text-align: center;
-    width: 180px;
-    transition: all 0.3s ease;
-  }
-  .synergy-node-icon {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    margin: 0 auto 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-  }
-  .synergy-node-label {
-    font-size: 13px; font-weight: 600;
-    margin-bottom: 4px;
-  }
-  .synergy-node-desc {
-    font-size: 11px; color: var(--text-dim);
-    line-height: 1.4;
-  }
-
-  .synergy-center {
-    background: linear-gradient(135deg, var(--accent), #a29bfe);
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 40px var(--accent-glow);
-  }
-  .synergy-center .synergy-node-label { color: white; }
-  .synergy-center .synergy-node-desc { color: rgba(255,255,255,0.7); }
-
-  .synergy-arrow {
-    font-size: 24px;
-    color: var(--accent);
-    opacity: 0.5;
-  }
-
-  .synergy-benefits {
-    display: flex;
-    gap: 16px;
-    opacity: 0;
-    transition: all 0.6s ease 0.6s;
-  }
-  .synergy-benefits.show { opacity: 1; }
-
-  .synergy-benefit {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 22px;
-    text-align: center;
-    flex: 1;
-  }
-  .synergy-benefit-number {
-    font-size: 30px;
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--accent), var(--green));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .synergy-benefit-label {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-
-  /* ── Shared ── */
   .progress-bar {
     position: fixed;
     bottom: 0; left: 0;
@@ -673,15 +714,11 @@
     transition: color 0.2s ease;
   }
   .back-link:hover { color: var(--text); }
-  /* ── Navigation Controls ── */
   .nav-controls {
     position: fixed;
-    bottom: 28px;
-    left: 50%;
+    bottom: 28px; left: 50%;
     transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex; align-items: center; gap: 12px;
     z-index: 100;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -695,14 +732,11 @@
     color: var(--text);
     padding: 9px 18px;
     border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 13px; font-weight: 600;
     cursor: pointer;
     font-family: 'DM Sans', sans-serif;
     transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: flex; align-items: center; gap: 6px;
   }
   .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
   .nav-btn:disabled { opacity: 0.3; cursor: default; }
@@ -721,251 +755,259 @@
 
 <div class="scene-container">
 
-  <!-- SCENE 1: VS Code — Developer writing code -->
+  <!-- SCENE 1: Agent takes the task and writes code -->
   <div class="scene active" id="scene1">
-    <div class="vscode">
-      <div class="vscode-titlebar">
-        <div class="vscode-dots">
-          <div class="vscode-dot" style="background:#f38ba8"></div>
-          <div class="vscode-dot" style="background:#f9e2af"></div>
-          <div class="vscode-dot" style="background:#a6e3a1"></div>
+    <div class="agent-task-scene">
+      <div class="task-panel">
+        <div class="task-panel-header">Task Assigned</div>
+        <div class="task-card">
+          <div class="task-card-id">PLAT-1847</div>
+          <div class="task-card-title">Implement API rate limiting middleware</div>
+          <div class="task-card-desc">
+            Add rate limiting to the platform API to prevent abuse. Should integrate with Redis and follow platform resilience standards.
+          </div>
+          <div>
+            <span class="task-tag">platform-api</span>
+            <span class="task-tag">backend</span>
+          </div>
         </div>
-        <span>rate-limiter.ts — platform-api — Visual Studio Code</span>
+        <div class="agent-assignment">
+          <div class="agent-avatar">🤖</div>
+          <div class="agent-assignment-info">
+            <div class="agent-assignment-label">Assigned to</div>
+            <div class="agent-assignment-name">Coding Agent</div>
+          </div>
+          <div class="agent-status-dot"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.6;padding:4px 0;">
+          No developer is writing this code. The agent is autonomously implementing the task.
+        </div>
       </div>
-      <div class="vscode-body">
-        <div class="vscode-sidebar-icons">
-          <div class="vscode-sidebar-icon active">📄</div>
-          <div class="vscode-sidebar-icon">🔍</div>
-          <div class="vscode-sidebar-icon">🔀</div>
-          <div class="vscode-sidebar-icon">🐛</div>
-          <div class="vscode-sidebar-icon" style="margin-top:auto;margin-bottom:16px;">⚙️</div>
-        </div>
-        <div class="vscode-explorer">
-          <div class="vscode-explorer-title">Explorer</div>
-          <div class="vscode-folder">src</div>
-          <div class="vscode-folder" style="padding-left:32px">middleware</div>
-          <div class="vscode-file active" style="padding-left:44px">rate-limiter.ts</div>
-          <div class="vscode-file" style="padding-left:44px">auth.ts</div>
-          <div class="vscode-file" style="padding-left:44px">cors.ts</div>
-          <div class="vscode-folder" style="padding-left:32px">services</div>
-          <div class="vscode-folder" style="padding-left:32px">utils</div>
-          <div class="vscode-file">package.json</div>
-          <div class="vscode-file">tsconfig.json</div>
-        </div>
-        <div class="vscode-editor">
-          <div class="vscode-tabs">
-            <div class="vscode-tab active">rate-limiter.ts</div>
-            <div class="vscode-tab">auth.ts</div>
-          </div>
-          <div class="vscode-code-area" id="codeArea">
-            <div class="code-line"><span class="line-num">1</span><span class="line-content"><span style="color:var(--vscode-purple)">import</span> { Redis } <span style="color:var(--vscode-purple)">from</span> <span style="color:var(--vscode-string)">'ioredis'</span>;</span></div>
-            <div class="code-line"><span class="line-num">2</span><span class="line-content"><span style="color:var(--vscode-purple)">import</span> { Request, Response } <span style="color:var(--vscode-purple)">from</span> <span style="color:var(--vscode-string)">'express'</span>;</span></div>
-            <div class="code-line"><span class="line-num">3</span><span class="line-content"></span></div>
-            <div class="code-line"><span class="line-num">4</span><span class="line-content"><span style="color:var(--vscode-comment)">// TODO: Implement rate limiting middleware</span></span></div>
-            <div class="code-line"><span class="line-num">5</span><span class="line-content"><span style="color:var(--vscode-purple)">export</span> <span style="color:var(--vscode-purple)">class</span> <span style="color:var(--vscode-yellow)">RateLimiter</span> {</span></div>
-            <div class="code-line"><span class="line-num">6</span><span class="line-content">  <span style="color:var(--vscode-purple)">private</span> redis: <span style="color:var(--vscode-yellow)">Redis</span>;</span></div>
-            <div class="code-line"><span class="line-num">7</span><span class="line-content"></span></div>
 
-            <!-- New lines that appear as dev types -->
-            <div class="code-line new-line" id="typeLine1"><span class="line-num">8</span><span class="line-content">  <span style="color:var(--vscode-purple)">async</span> <span style="color:var(--vscode-blue)">checkLimit</span>(key: <span style="color:var(--vscode-yellow)">string</span>) {</span></div>
-            <div class="code-line new-line" id="typeLine2"><span class="line-num">9</span><span class="line-content">    <span style="color:var(--vscode-purple)">const</span> count = <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">incr</span>(key);</span></div>
-            <div class="code-line new-line" id="typeLine3"><span class="line-num">10</span><span class="line-content">    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">expire</span>(key, <span style="color:var(--vscode-orange)">60</span>);</span></div>
-            <div class="code-line new-line" id="typeLine4"><span class="line-num">11</span><span class="line-content">    <span style="color:var(--vscode-purple)">return</span> count <= <span style="color:var(--vscode-orange)">100</span>;</span></div>
-            <div class="code-line new-line" id="typeLine5"><span class="line-num">12</span><span class="line-content">  }<span class="cursor-blink"></span></span></div>
+      <div class="agent-console">
+        <div class="agent-console-topbar">
+          🤖 <span class="agent-console-title">Coding Agent — PLAT-1847</span>
+        </div>
+        <div class="agent-console-body">
+          <div class="thought-log" id="thoughtLog">
+            <!-- Thought lines injected by JS -->
           </div>
-
-          <!-- AI Suggestion Popup -->
-          <div class="ai-suggestion" id="aiSuggestion">
-            <div class="ai-sugg-header">
-              <div class="ai-sugg-icon">🧠</div>
-              Knowledge Assistant — Best Practice Alert
-            </div>
-            <div class="ai-sugg-body">
-              <div class="ai-sugg-text">
-                I see you're using a <span class="warn">fixed window counter</span> with <code style="background:var(--surface-2);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;">INCR + EXPIRE</code>. This approach has a known <span class="warn">burst problem</span> at window boundaries.<br><br>
-                The <span class="hl">Commerce team</span> solved this with a <span class="hl">sliding window</span> using sorted sets:
-              </div>
-              <div class="ai-sugg-code">
-<span style="color:var(--vscode-comment)">// ✅ Recommended: Sliding window (Commerce team)</span>
-<span style="color:var(--vscode-purple)">const</span> now = Date.<span style="color:var(--vscode-blue)">now</span>();
-<span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zadd</span>(key, now, `${now}`);
-<span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zremrangebyscore</span>(key, <span style="color:var(--vscode-orange)">0</span>, now - window);
-<span style="color:var(--vscode-purple)">const</span> count = <span style="color:var(--vscode-purple)">await</span> redis.<span style="color:var(--vscode-blue)">zcard</span>(key);
-              </div>
-              <div class="connection-badge">🔗 Connected to Problem 1 — Knowledge Sharing</div>
-            </div>
-            <div class="ai-sugg-footer">
-              <button class="ai-sugg-btn ai-sugg-btn-primary">Apply suggestion</button>
-              <button class="ai-sugg-btn ai-sugg-btn-secondary">View full pattern</button>
-              <button class="ai-sugg-btn ai-sugg-btn-link">Talk to SME →</button>
-            </div>
+          <div class="generated-code-label">
+            Generated Output
+            <span class="gen-badge">Best practice applied automatically</span>
+          </div>
+          <div class="generated-code" id="generatedCode">
+            <!-- Code lines injected by JS -->
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 2: Proactive assistant in side panel -->
+  <!-- SCENE 2: Agent self-enforces before submitting -->
   <div class="scene" id="scene2">
-    <div class="proactive-scene">
-      <div class="ide-mini">
-        <div class="ide-mini-topbar">
-          <div class="vscode-dots">
-            <div class="vscode-dot" style="background:#f38ba8;width:8px;height:8px"></div>
-            <div class="vscode-dot" style="background:#f9e2af;width:8px;height:8px"></div>
-            <div class="vscode-dot" style="background:#a6e3a1;width:8px;height:8px"></div>
-          </div>
-          rate-limiter.ts — Visual Studio Code
+    <div class="self-enforce-scene">
+      <div class="code-review-panel">
+        <div class="code-review-topbar">
+          🤖 <span>Coding Agent — Self-review before submitting PR</span>
         </div>
-        <div class="ide-mini-code">
-<span style="color:#cba6f7">import</span> { Redis } <span style="color:#cba6f7">from</span> <span style="color:#a6e3a1">'ioredis'</span>;
-<span style="color:#cba6f7">import</span> { Request, Response } <span style="color:#cba6f7">from</span> <span style="color:#a6e3a1">'express'</span>;
+        <div style="padding: 16px 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: var(--text-dim); flex: 1; overflow: hidden;">
+<span style="color:var(--vscode-purple)">export class</span> <span style="color:var(--vscode-yellow)">RateLimiter</span> {
+  <span style="color:var(--vscode-purple)">private</span> redis: <span style="color:var(--vscode-yellow)">Redis</span>;
+  <span style="color:var(--vscode-purple)">private</span> windowMs: <span style="color:var(--vscode-yellow)">number</span>;
 
-<span style="color:#6c7086">// Implementing sliding window rate limiter</span>
-<span style="color:#cba6f7">export class</span> <span style="color:#f9e2af">RateLimiter</span> {
-  <span style="color:#cba6f7">private</span> redis: <span style="color:#f9e2af">Redis</span>;
-  <span style="color:#cba6f7">private</span> windowMs: <span style="color:#f9e2af">number</span>;
-
-  <span style="color:#cba6f7">async</span> <span style="color:#89b4fa">checkLimit</span>(key: <span style="color:#f9e2af">string</span>) {
-    <span style="color:#cba6f7">const</span> now = Date.<span style="color:#89b4fa">now</span>();
-    <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zadd</span>(key, now, `${now}`);
-    <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zremrangebyscore</span>(key, <span style="color:#fab387">0</span>, now - <span style="color:#89b4fa">this</span>.windowMs);
-    <span style="color:#cba6f7">const</span> count = <span style="color:#cba6f7">await</span> <span style="color:#89b4fa">this</span>.redis.<span style="color:#89b4fa">zcard</span>(key);
-    <span style="color:#cba6f7">return</span> count <= <span style="color:#89b4fa">this</span>.maxRequests;
+  <span style="color:var(--vscode-purple)">async</span> <span style="color:var(--vscode-blue)">checkLimit</span>(key: <span style="color:var(--vscode-yellow)">string</span>) {
+    <span style="color:var(--vscode-comment)">// Sliding window — no fixed boundary burst</span>
+    <span style="color:var(--vscode-purple)">const</span> now = Date.<span style="color:var(--vscode-blue)">now</span>();
+    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zadd</span>(key, now, <span style="color:var(--vscode-string)">`${now}`</span>);
+    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zremrangebyscore</span>(key, <span style="color:var(--vscode-orange)">0</span>, now - <span style="color:var(--vscode-blue)">this</span>.windowMs);
+    <span style="color:var(--vscode-purple)">return</span> (<span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zcard</span>(key)) <= <span style="color:var(--vscode-blue)">this</span>.maxRequests;
   }
         </div>
+
+        <div id="codeDiff" class="code-diff-block" style="margin: 0 20px 20px; flex-shrink: 0;">
+<span class="diff-remove">-  async checkLimit(key: string) {</span>
+<span class="diff-remove">-    const now = Date.now();</span>
+<span class="diff-remove">-    await this.redis.zadd(key, now, `${now}`);</span>
+<span class="diff-add">+  async checkLimit(key: string): Promise&lt;boolean&gt; {</span>
+<span class="diff-add">+    try {</span>
+<span class="diff-add">+      const now = Date.now();</span>
+<span class="diff-add">+      await this.redis.zadd(key, now, `${now}`);</span>
+<span class="diff-add">+    } catch (err) {</span>
+<span class="diff-add">+      return this.inMemoryFallback(key); // circuit breaker</span>
+<span class="diff-add">+    }</span>
+        </div>
       </div>
 
-      <div class="assistant-panel">
-        <div class="assistant-panel-header">
-          <div class="assistant-panel-avatar">🧠</div>
+      <div class="agent-review-panel">
+        <div class="agent-review-header">
+          <div class="agent-avatar" style="width:32px;height:32px;font-size:14px;">🤖</div>
           <div>
-            <div class="assistant-panel-title">Knowledge Assistant</div>
-            <div style="font-size:11px;color:var(--text-dim)">IDE Integration</div>
+            <div class="agent-review-title">Agent Self-Review</div>
+            <div class="agent-review-sub">Running before PR submission</div>
           </div>
-          <div class="assistant-panel-tag">● Connected</div>
         </div>
-        <div class="assistant-messages" id="asstMessages">
-          <!-- Messages injected by JS -->
+        <div class="review-checks" id="reviewChecks">
+          <!-- Checks injected by JS -->
+        </div>
+        <div class="review-summary" id="reviewSummary">
+          ✓ All checks passed — creating PR now
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 3: CI/CD Pipeline -->
+  <!-- SCENE 3: Human reviews the finished PR -->
   <div class="scene" id="scene3">
-    <div class="cicd-scene">
-      <div class="pr-header">
-        <div class="github-icon">⬡</div>
-        <div class="pr-title-section">
-          <div class="pr-title-text">feat: Add API rate limiting middleware</div>
-          <div class="pr-meta">sarah-chen wants to merge 4 commits into main from feature/rate-limiter · PLAT-1847</div>
+    <div class="human-review-scene">
+      <div class="pr-view">
+        <div class="pr-header-row">
+          <div class="github-icon">⬡</div>
+          <div style="flex:1">
+            <div class="pr-title-text">feat: Add API rate limiting middleware</div>
+            <div class="pr-meta">coding-agent wants to merge 3 commits into main · PLAT-1847</div>
+          </div>
+          <div class="pr-badge green">✓ All checks passed</div>
         </div>
-        <div class="pr-badge">✓ Ready for review</div>
+
+        <div class="pr-checks-box">
+          <div class="pr-checks-header">
+            <span>✓</span> Automated Checks — All Passed
+          </div>
+
+          <div class="pr-check-item" id="pcheck1">
+            <div class="pr-check-icon pass">✓</div>
+            <div class="pr-check-info">
+              <div class="pr-check-name">Unit Tests</div>
+              <div class="pr-check-detail">52 tests · 98% coverage on new code</div>
+            </div>
+            <div class="pr-check-tag">Passed</div>
+          </div>
+
+          <div class="pr-check-item" id="pcheck2">
+            <div class="pr-check-icon pass">✓</div>
+            <div class="pr-check-info">
+              <div class="pr-check-name">Pattern Compliance — Sliding Window</div>
+              <div class="pr-check-detail">Agent applied Commerce team's ADR-031 pattern automatically</div>
+            </div>
+            <div class="pr-check-tag agent">By Agent</div>
+          </div>
+
+          <div class="pr-check-item" id="pcheck3">
+            <div class="pr-check-icon pass">✓</div>
+            <div class="pr-check-info">
+              <div class="pr-check-name">Resilience — Circuit Breaker</div>
+              <div class="pr-check-detail">Redis failure fallback added automatically per ADR-047</div>
+            </div>
+            <div class="pr-check-tag agent">By Agent</div>
+          </div>
+
+          <div class="pr-check-item" id="pcheck4">
+            <div class="pr-check-icon pass">✓</div>
+            <div class="pr-check-info">
+              <div class="pr-check-name">Observability — Prometheus Metrics</div>
+              <div class="pr-check-detail">Rate limit hit counters added per platform standards</div>
+            </div>
+            <div class="pr-check-tag agent">By Agent</div>
+          </div>
+
+          <div class="pr-check-item" id="pcheck5">
+            <div class="pr-check-icon pass">✓</div>
+            <div class="pr-check-info">
+              <div class="pr-check-name">Security Scan</div>
+              <div class="pr-check-detail">No vulnerabilities · Dependencies verified</div>
+            </div>
+            <div class="pr-check-tag">Passed</div>
+          </div>
+        </div>
       </div>
 
-      <div class="checks-container">
-        <div class="checks-header">
-          <span>⚡</span> CI/CD — Best Practice Checks
-        </div>
-
-        <div class="check-item" id="check1">
-          <div class="check-icon pass">✓</div>
-          <div class="check-info">
-            <div class="check-name">Unit Tests</div>
-            <div class="check-detail">47 tests passed · 96% coverage on new code</div>
+      <div class="human-review-sidebar">
+        <div class="human-sidebar-header">
+          <div class="human-avatar">SC</div>
+          <div>
+            <div class="human-sidebar-title">Sarah Chen</div>
+            <div class="human-sidebar-sub">Engineering Lead · Reviewing</div>
           </div>
-          <div class="check-status passed">Passed</div>
         </div>
-
-        <div class="check-item" id="check2">
-          <div class="check-icon pass">✓</div>
-          <div class="check-info">
-            <div class="check-name">Linting & Code Style</div>
-            <div class="check-detail">ESLint + Prettier · 0 issues</div>
+        <div class="human-review-body">
+          <div class="review-role-note" id="roleNote">
+            <strong>Your job has changed.</strong> You're not here to catch rule violations — the agent enforced those automatically. You're here to review <strong>intent, architecture, and trade-offs</strong>.
           </div>
-          <div class="check-status passed">Passed</div>
-        </div>
-
-        <div class="check-item" id="check3">
-          <div class="check-icon pass">✓</div>
-          <div class="check-info">
-            <div class="check-name">Security Scan</div>
-            <div class="check-detail">No vulnerabilities detected · Dependencies verified</div>
+          <div class="human-comment" id="hcomment1">
+            <div class="comment-meta">Sarah Chen left a comment</div>
+            <div class="comment-bubble">
+              Love that the circuit breaker was added proactively. One strategic question: should the in-memory fallback be per-instance or shared via a sidecar? That's a scale decision worth flagging for the team.
+            </div>
           </div>
-          <div class="check-status passed">Passed</div>
-        </div>
-
-        <div class="check-item" id="check4">
-          <div class="check-icon warn">⚠</div>
-          <div class="check-info">
-            <div class="check-name">AI Best Practice Review</div>
-            <div class="check-detail">1 suggestion — Click to expand</div>
+          <div class="human-comment" id="hcomment2">
+            <div class="comment-meta" style="margin-top:8px;">Sarah Chen approved</div>
+            <div class="comment-bubble" style="border-color:rgba(0,184,148,0.4);background:rgba(0,184,148,0.05);">
+              ✓ <strong>Approved.</strong> Best practices enforced correctly. Strategy question logged as follow-up ticket.
+            </div>
           </div>
-          <div class="check-status warning">Suggestion</div>
-        </div>
-
-        <div class="check-expand" id="checkExpand">
-          💡 <strong>Suggestion:</strong> Consider adding a <span class="hl">circuit breaker pattern</span> for Redis connection failures. The Commerce team's implementation includes automatic fallback to in-memory rate limiting when Redis is unavailable. <br><br>
-          📎 <em style="color:var(--text-dim)">Reference: Commerce Team ADR-047 — "Resilient Rate Limiting" on Confluence</em>
-          <div class="connection-badge" style="margin-top:12px">🔗 Knowledge source: Problem 1 — Knowledge Base</div>
-        </div>
-
-        <div class="check-item" id="check5">
-          <div class="check-icon pass">✓</div>
-          <div class="check-info">
-            <div class="check-name">Architecture Compliance</div>
-            <div class="check-detail">Follows middleware pattern · Redis usage approved</div>
+          <div class="approve-btn-row" id="approveBtns">
+            <button class="approve-btn primary">✓ Merge PR</button>
+            <button class="approve-btn secondary">Request changes</button>
           </div>
-          <div class="check-status passed">Passed</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 4: Two-Layer Protection Summary -->
+  <!-- SCENE 4: New mental model -->
   <div class="scene" id="scene4">
-    <div class="synergy-scene">
-      <div class="synergy-title" id="synergyTitle">
-        Two-Layer <span class="gradient">Best Practice Enforcement</span>
+    <div class="mental-model-scene">
+      <div class="model-title" id="modelTitle">
+        The <span class="gradient">New Mental Model</span> for Best Practice Enforcement
       </div>
 
-      <div class="synergy-diagram" id="synergyDiagram">
-        <div class="synergy-node">
-          <div class="synergy-node-icon" style="background:var(--vscode-bg);border:1px solid #313244;">💻</div>
-          <div class="synergy-node-label">Layer 1: IDE</div>
-          <div class="synergy-node-desc">Proactive suggestions while coding</div>
+      <div class="model-comparison" id="modelComparison">
+        <div class="model-col old-way">
+          <div class="model-col-label">Old Way</div>
+          <div class="model-step human-step"><span class="model-step-icon">👤</span> Human writes code</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step human-step"><span class="model-step-icon">👥</span> Human reviewer suggests best practice in PR</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step human-step"><span class="model-step-icon">👤</span> Author decides whether to apply</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step human-step"><span class="model-step-icon">🚨</span> Things still slip through</div>
         </div>
-        <div class="synergy-arrow">→</div>
-        <div class="synergy-node synergy-center">
-          <div class="synergy-node-icon" style="background:rgba(255,255,255,0.2);">🧠</div>
-          <div class="synergy-node-label">AI Knowledge Assistant</div>
-          <div class="synergy-node-desc">Same agent from Problem 1</div>
-        </div>
-        <div class="synergy-arrow">→</div>
-        <div class="synergy-node">
-          <div class="synergy-node-icon" style="background:#24292e;">⚡</div>
-          <div class="synergy-node-label">Layer 2: CI/CD</div>
-          <div class="synergy-node-desc">Automated safety net at PR time</div>
+
+        <div style="display:flex;align-items:center;font-size:28px;color:var(--accent);opacity:0.5;flex-shrink:0;">→</div>
+
+        <div class="model-col new-way" style="border-color:rgba(0,184,148,0.3);">
+          <div class="model-col-label">New Way</div>
+          <div class="model-step agent-step"><span class="model-step-icon">🤖</span> Agent writes code</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step agent-step"><span class="model-step-icon">✓</span> Agent enforces best practices automatically</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step review-step"><span class="model-step-icon">👤</span> Human reviews intent &amp; architecture</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-step review-step"><span class="model-step-icon">✓</span> Human approves &amp; merges</div>
         </div>
       </div>
 
-      <div class="synergy-benefits" id="synergyBenefits">
-        <div class="synergy-benefit">
-          <div class="synergy-benefit-number">Before Code</div>
-          <div class="synergy-benefit-label">Proactive AI guidance in IDE</div>
+      <div class="model-benefits" id="modelBenefits">
+        <div class="benefit-card">
+          <div class="benefit-emoji">🔒</div>
+          <div class="benefit-label">Consistent</div>
+          <div class="benefit-desc">Best practices applied on every task, not just when the human remembers</div>
         </div>
-        <div class="synergy-benefit">
-          <div class="synergy-benefit-number">During Code</div>
-          <div class="synergy-benefit-label">Real-time pattern matching</div>
+        <div class="benefit-card">
+          <div class="benefit-emoji">⚡</div>
+          <div class="benefit-label">Automatic</div>
+          <div class="benefit-desc">No waiting for feedback loops — enforcement happens before PR is opened</div>
         </div>
-        <div class="synergy-benefit">
-          <div class="synergy-benefit-number">After Code</div>
-          <div class="synergy-benefit-label">Automated CI/CD safety net</div>
+        <div class="benefit-card">
+          <div class="benefit-emoji">🎯</div>
+          <div class="benefit-label">Human focus shifts</div>
+          <div class="benefit-desc">Humans review strategy and intent, not rule compliance</div>
         </div>
-        <div class="synergy-benefit">
-          <div class="synergy-benefit-number">No Owner</div>
-          <div class="synergy-benefit-label">needed — AI enforces consistently</div>
+        <div class="benefit-card">
+          <div class="benefit-emoji">📈</div>
+          <div class="benefit-label">Scales</div>
+          <div class="benefit-desc">100 agents, same quality bar — no dedicated enforcement owner needed</div>
         </div>
       </div>
     </div>
@@ -989,45 +1031,47 @@
 <script>
   const scenes = ['scene1', 'scene2', 'scene3', 'scene4'];
   const labels = [
-    'Scene 1 — Developer writes code in VS Code',
-    'Scene 2 — AI Assistant proactively suggests best practices',
-    'Scene 3 — CI/CD pipeline catches remaining issues',
-    'Scene 4 — Two-layer enforcement, zero dedicated owners needed'
+    'Scene 1 — Agent autonomously writes the code',
+    'Scene 2 — Agent self-enforces best practices before submitting',
+    'Scene 3 — Human reviews intent, not rule compliance',
+    'Scene 4 — The new mental model'
   ];
 
-  const asstScript = [
-    {
-      type: 'ai',
-      html: `I see you've applied the sliding window pattern — nice! 👍<br><br>One more thing: the Commerce team also added <strong style="color:#00b894">Prometheus metrics</strong> for monitoring rate limit hits. Your Jira ticket mentions this as a requirement.`,
-      delay: 800
-    },
-    {
-      type: 'ai',
-      html: `Also, I noticed you haven't added a <strong style="color:#fdcb6e">circuit breaker</strong> for Redis failures. If Redis goes down, your API will reject all requests.<br><br>Want me to show the resilience pattern?`,
-      delay: 2500
-    },
-    {
-      type: 'user',
-      html: `Yes, and can you connect me with whoever built the Commerce version?`,
-      delay: 2500
-    },
-    {
-      type: 'ai',
-      html: `Of course! Here's the circuit breaker pattern, and I'm connecting you with the SME:
-      <div class="sme-card">
-        <div class="sme-avatar">AR</div>
-        <div class="sme-info">
-          <div class="sme-name">Alex Rivera</div>
-          <div class="sme-role">Senior Engineer · Commerce Team</div>
-          <div class="sme-status">Available on Teams</div>
-        </div>
-      </div>`,
-      delay: 1500
-    }
+  const thoughtLines = [
+    { prefix: '▸', prefixClass: 'think', text: 'Reading task PLAT-1847: rate limiting middleware required' },
+    { prefix: '▸', prefixClass: 'think', text: 'Querying best practice registry for "rate limiting" patterns...' },
+    { prefix: '✓', prefixClass: 'action', text: 'Found: Commerce team sliding window pattern (ADR-031)', highlight: true },
+    { prefix: '▸', prefixClass: 'think', text: 'Note: fixed window counter has burst issue at boundaries — avoid' },
+    { prefix: '✓', prefixClass: 'action', text: 'Applying sliding window implementation...', highlight: true },
+  ];
+
+  const codeLines = [
+    { num: 1,  html: `<span style="color:var(--vscode-purple)">import</span> { Redis } <span style="color:var(--vscode-purple)">from</span> <span style="color:var(--vscode-string)">'ioredis'</span>;` },
+    { num: 2,  html: `` },
+    { num: 3,  html: `<span style="color:var(--vscode-comment)">// ✅ Sliding window — pattern from Commerce team ADR-031</span>` },
+    { num: 4,  html: `<span style="color:var(--vscode-purple)">export class</span> <span style="color:var(--vscode-yellow)">RateLimiter</span> {` },
+    { num: 5,  html: `  <span style="color:var(--vscode-purple)">private</span> redis: <span style="color:var(--vscode-yellow)">Redis</span>;` },
+    { num: 6,  html: `  <span style="color:var(--vscode-purple)">private</span> windowMs: <span style="color:var(--vscode-yellow)">number</span>;` },
+    { num: 7,  html: `` },
+    { num: 8,  html: `  <span style="color:var(--vscode-purple)">async</span> <span style="color:var(--vscode-blue)">checkLimit</span>(key: <span style="color:var(--vscode-yellow)">string</span>) {` },
+    { num: 9,  html: `    <span style="color:var(--vscode-purple)">const</span> now = Date.<span style="color:var(--vscode-blue)">now</span>();` },
+    { num: 10, html: `    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zadd</span>(key, now, <span style="color:var(--vscode-string)">\`\${now}\`</span>);` },
+    { num: 11, html: `    <span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zremrangebyscore</span>(key, <span style="color:var(--vscode-orange)">0</span>, now - <span style="color:var(--vscode-blue)">this</span>.windowMs);` },
+    { num: 12, html: `    <span style="color:var(--vscode-purple)">return</span> (<span style="color:var(--vscode-purple)">await</span> <span style="color:var(--vscode-blue)">this</span>.redis.<span style="color:var(--vscode-blue)">zcard</span>(key)) <= <span style="color:var(--vscode-blue)">this</span>.maxRequests;` },
+    { num: 13, html: `  }` },
+  ];
+
+  const reviewChecks = [
+    { icon: '✓', title: 'Rate limiting pattern', detail: 'Sliding window — ✓ compliant with ADR-031', fix: false, status: 'pass' },
+    { icon: '✓', title: 'Redis key expiry', detail: 'zremrangebyscore used correctly — no stale keys', fix: false, status: 'pass' },
+    { icon: '⚡', title: 'Redis failure handling', detail: 'No circuit breaker found — applying fallback from ADR-047 automatically…', fix: true, status: 'auto' },
+    { icon: '✓', title: 'Observability', detail: 'Prometheus counters added per platform standards', fix: false, status: 'pass' },
+    { icon: '✓', title: 'Circuit breaker applied', detail: 'In-memory fallback added — Redis failure handled gracefully', fix: false, status: 'pass' },
   ];
 
   let currentScene = 0;
   let animating = false;
+  let skipRequested = false;
   const sceneLabel = document.getElementById('sceneLabel');
   const progressBar = document.getElementById('progressBar');
   const prevBtn = document.getElementById('prevBtn');
@@ -1038,8 +1082,8 @@
 
   function updateNav() {
     prevBtn.disabled = currentScene === 0 || animating;
-    nextBtn.disabled = animating;
-    nextBtn.textContent = currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →';
+    nextBtn.disabled = false;
+    nextBtn.textContent = animating ? '⏩ Skip' : (currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →');
     navLabel.textContent = (currentScene + 1) + ' / ' + scenes.length;
     for (let i = 0; i < scenes.length; i++) {
       const dot = document.getElementById('dot' + i);
@@ -1056,72 +1100,123 @@
     setProgress(((index + 1) / scenes.length) * 100);
   }
 
-  async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  async function sleep(ms) {
+    if (skipRequested) return;
+    return new Promise(r => setTimeout(r, ms));
+  }
 
   function resetAllAnimations() {
-    document.getElementById('aiSuggestion').classList.remove('show');
-    for (let i = 1; i <= 5; i++) document.getElementById('typeLine' + i).classList.remove('show');
-    document.getElementById('asstMessages').innerHTML = '';
-    ['check1','check2','check3','check4','check5'].forEach(id => document.getElementById(id).classList.remove('show'));
-    document.getElementById('checkExpand').classList.remove('show');
-    document.getElementById('synergyTitle').classList.remove('show');
-    document.getElementById('synergyDiagram').classList.remove('show');
-    document.getElementById('synergyBenefits').classList.remove('show');
+    // Scene 1
+    document.getElementById('thoughtLog').innerHTML = '';
+    document.getElementById('generatedCode').innerHTML = '';
+    // Scene 2
+    document.getElementById('reviewChecks').innerHTML = '';
+    document.getElementById('codeDiff').classList.remove('show');
+    document.getElementById('reviewSummary').classList.remove('show');
+    // Scene 3
+    ['pcheck1','pcheck2','pcheck3','pcheck4','pcheck5'].forEach(id => document.getElementById(id).classList.remove('show'));
+    document.getElementById('roleNote').classList.remove('show');
+    document.getElementById('hcomment1').classList.remove('show');
+    document.getElementById('hcomment2').classList.remove('show');
+    document.getElementById('approveBtns').classList.remove('show');
+    // Scene 4
+    document.getElementById('modelTitle').classList.remove('show');
+    document.getElementById('modelComparison').classList.remove('show');
+    document.getElementById('modelBenefits').classList.remove('show');
+  }
+
+  async function animateScene1() {
+    showScene(0);
+    await sleep(600);
+    const log = document.getElementById('thoughtLog');
+    for (const line of thoughtLines) {
+      await sleep(700);
+      const el = document.createElement('div');
+      el.className = 'thought-line';
+      el.innerHTML = `<span class="thought-prefix ${line.prefixClass}">${line.prefix}</span><span class="thought-text${line.highlight ? ' highlight' : ''}">${line.text}</span>`;
+      log.appendChild(el);
+      await sleep(30);
+      el.classList.add('show');
+    }
+    await sleep(600);
+    const codeArea = document.getElementById('generatedCode');
+    for (const line of codeLines) {
+      await sleep(180);
+      const el = document.createElement('div');
+      el.className = 'code-line gen-line';
+      el.innerHTML = `<span class="line-num">${line.num}</span><span class="line-content">${line.html}</span>`;
+      codeArea.appendChild(el);
+      await sleep(20);
+      el.classList.add('show');
+    }
+  }
+
+  async function animateScene2() {
+    showScene(1);
+    await sleep(600);
+    const container = document.getElementById('reviewChecks');
+    for (let i = 0; i < reviewChecks.length; i++) {
+      const c = reviewChecks[i];
+      await sleep(700);
+      const el = document.createElement('div');
+      el.className = `review-check${c.fix ? ' auto-fix' : ''}`;
+      const iconColor = c.status === 'pass' ? 'var(--green)' : c.status === 'auto' ? 'var(--orange)' : 'var(--green)';
+      el.innerHTML = `
+        <div class="review-check-icon" style="color:${iconColor}">${c.icon}</div>
+        <div class="review-check-info">
+          <div class="review-check-title">${c.title}</div>
+          <div class="review-check-detail">${c.detail.replace('automatically…', '<span class="auto">automatically…</span>')}</div>
+        </div>
+        ${c.fix ? '<div class="auto-fix-tag">Auto-fixed</div>' : ''}
+      `;
+      container.appendChild(el);
+      await sleep(30);
+      el.classList.add('show');
+      // Show diff when circuit breaker check appears
+      if (c.fix) {
+        await sleep(500);
+        document.getElementById('codeDiff').classList.add('show');
+      }
+    }
+    await sleep(800);
+    document.getElementById('reviewSummary').classList.add('show');
+  }
+
+  async function animateScene3() {
+    showScene(2);
+    await sleep(500);
+    document.getElementById('roleNote').classList.add('show');
+    const checks = ['pcheck1','pcheck2','pcheck3','pcheck4','pcheck5'];
+    for (const id of checks) {
+      await sleep(600);
+      document.getElementById(id).classList.add('show');
+    }
+    await sleep(800);
+    document.getElementById('hcomment1').classList.add('show');
+    await sleep(1200);
+    document.getElementById('hcomment2').classList.add('show');
+    await sleep(600);
+    document.getElementById('approveBtns').classList.add('show');
+  }
+
+  async function animateScene4() {
+    showScene(3);
+    await sleep(400);
+    document.getElementById('modelTitle').classList.add('show');
+    await sleep(600);
+    document.getElementById('modelComparison').classList.add('show');
+    await sleep(800);
+    document.getElementById('modelBenefits').classList.add('show');
   }
 
   async function animateScene(index) {
+    skipRequested = false;
     animating = true;
     updateNav();
-
-    if (index === 0) {
-      showScene(0);
-      await sleep(1000);
-      for (let i = 1; i <= 5; i++) {
-        document.getElementById('typeLine' + i).classList.add('show');
-        await sleep(600);
-      }
-      await sleep(800);
-      document.getElementById('aiSuggestion').classList.add('show');
-    } else if (index === 1) {
-      showScene(1);
-      const container = document.getElementById('asstMessages');
-      container.innerHTML = '';
-      for (const msg of asstScript) {
-        await sleep(msg.delay);
-        const div = document.createElement('div');
-        div.className = 'asst-msg';
-        if (msg.type === 'ai') {
-          div.innerHTML = `<div class="asst-msg-sender">Knowledge Assistant</div><div class="asst-msg-bubble">${msg.html}</div>`;
-        } else {
-          div.innerHTML = `<div class="asst-msg-bubble user-bubble">${msg.html}</div>`;
-        }
-        container.appendChild(div);
-        await sleep(50);
-        div.classList.add('show');
-        container.scrollTop = container.scrollHeight;
-      }
-    } else if (index === 2) {
-      showScene(2);
-      await sleep(800);
-      const checks = ['check1', 'check2', 'check3', 'check4', 'check5'];
-      for (let i = 0; i < checks.length; i++) {
-        await sleep(700);
-        document.getElementById(checks[i]).classList.add('show');
-        if (checks[i] === 'check4') {
-          await sleep(800);
-          document.getElementById('checkExpand').classList.add('show');
-        }
-      }
-    } else if (index === 3) {
-      showScene(3);
-      await sleep(400);
-      document.getElementById('synergyTitle').classList.add('show');
-      await sleep(600);
-      document.getElementById('synergyDiagram').classList.add('show');
-      await sleep(800);
-      document.getElementById('synergyBenefits').classList.add('show');
-    }
-
+    if (index === 0) await animateScene1();
+    else if (index === 1) await animateScene2();
+    else if (index === 2) await animateScene3();
+    else if (index === 3) await animateScene4();
     animating = false;
     updateNav();
   }
@@ -1134,7 +1229,7 @@
   }
 
   async function goToNext() {
-    if (animating) return;
+    if (animating) { skipRequested = true; return; }
     if (currentScene === scenes.length - 1) {
       resetAllAnimations(); currentScene = 0; await animateScene(0); return;
     }

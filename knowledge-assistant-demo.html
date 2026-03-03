@@ -20,7 +20,6 @@
     --orange: #fdcb6e;
     --teams-purple: #5b5fc7;
     --jira-blue: #2684ff;
-    --confluence-blue: #1868db;
     --radius: 12px;
   }
 
@@ -38,7 +37,6 @@
     overflow: hidden;
   }
 
-  /* ── Scene Container ── */
   .scene-container {
     width: 1100px;
     height: 680px;
@@ -48,7 +46,6 @@
     box-shadow: 0 0 80px rgba(108, 92, 231, 0.08);
   }
 
-  /* ── Scenes ── */
   .scene {
     position: absolute;
     inset: 0;
@@ -97,281 +94,137 @@
     padding: 20px 16px;
   }
   .jira-sidebar-item {
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text-dim);
-    margin-bottom: 4px;
-    cursor: default;
+    padding: 9px 12px; border-radius: 8px;
+    font-size: 13px; color: var(--text-dim); margin-bottom: 4px; cursor: default;
   }
-  .jira-sidebar-item.active {
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 500;
-  }
+  .jira-sidebar-item.active { background: var(--surface-2); color: var(--text); font-weight: 500; }
   .jira-sidebar-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    padding: 16px 12px 8px;
-    opacity: 0.6;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); padding: 16px 12px 8px; opacity: 0.6;
   }
 
   .jira-main { flex: 1; padding: 24px 32px; overflow-y: auto; }
-  .jira-ticket-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
+  .jira-ticket-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
   .jira-ticket-key {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--jira-blue);
-    background: rgba(38, 132, 255, 0.1);
-    padding: 4px 10px;
-    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--jira-blue); background: rgba(38, 132, 255, 0.1);
+    padding: 4px 10px; border-radius: 6px;
   }
   .jira-ticket-title { font-size: 22px; font-weight: 700; }
-  .jira-ticket-meta {
-    display: flex; gap: 24px; margin-bottom: 24px;
-    font-size: 13px; color: var(--text-dim);
-  }
+  .jira-ticket-meta { display: flex; gap: 24px; margin-bottom: 24px; font-size: 13px; color: var(--text-dim); }
   .jira-meta-item { display: flex; align-items: center; gap: 6px; }
   .jira-status {
-    background: var(--jira-blue);
-    color: white;
-    padding: 3px 10px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
+    background: var(--jira-blue); color: white;
+    padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
   }
   .jira-desc-label { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text-dim); }
-  .jira-desc {
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--text);
-    opacity: 0.85;
-  }
-  .jira-desc code {
-    font-family: 'JetBrains Mono', monospace;
-    background: var(--surface-2);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 12px;
-  }
+  .jira-desc { font-size: 14px; line-height: 1.7; color: var(--text); opacity: 0.85; }
 
-  /* ── Scene 2: Teams Notification ── */
-  .teams-scene {
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-  }
-
-  .teams-notification {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    width: 480px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px var(--accent-glow);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .teams-notification.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .teams-notif-header {
-    background: var(--teams-purple);
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .teams-icon {
-    width: 24px; height: 24px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-  }
-  .teams-notif-header-text { font-size: 13px; font-weight: 600; }
-
-  .teams-notif-body { padding: 20px; }
-  .teams-notif-sender {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .ai-avatar {
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), #a29bfe);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    box-shadow: 0 0 20px var(--accent-glow);
-  }
-  .ai-avatar-pulse {
-    animation: pulse-ring 2s ease infinite;
-  }
-  @keyframes pulse-ring {
-    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), 0 0 20px var(--accent-glow); }
-    50% { box-shadow: 0 0 0 8px transparent, 0 0 30px var(--accent-glow); }
-  }
-  .sender-name { font-weight: 600; font-size: 14px; }
-  .sender-tag { font-size: 11px; color: var(--accent); background: rgba(108,92,231,0.15); padding: 2px 8px; border-radius: 10px; }
-  .sender-time { font-size: 12px; color: var(--text-dim); margin-left: auto; }
-
-  .teams-message {
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--text);
-    opacity: 0.9;
-  }
-  .teams-message .highlight {
-    color: var(--green);
-    font-weight: 600;
-  }
-  .teams-message .ref {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    background: rgba(24, 104, 219, 0.15);
-    color: #74b9ff;
-    padding: 2px 8px;
-    border-radius: 4px;
-  }
-  .teams-actions {
-    display: flex; gap: 10px; margin-top: 16px;
-  }
-  .teams-btn {
-    padding: 9px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.2s;
-  }
-  .teams-btn-primary {
-    background: var(--accent);
-    color: white;
-  }
-  .teams-btn-secondary {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-
-  /* ── Scene 3: Chat Interaction ── */
+  /* ── Teams Chat (scenes 2 & 3) ── */
   .chat-scene {
     background: var(--bg);
     display: flex;
     height: 100%;
   }
+
   .chat-sidebar {
-    width: 280px;
+    width: 260px;
     background: var(--surface);
     border-right: 1px solid var(--border);
-    padding: 16px;
+    display: flex;
+    flex-direction: column;
   }
   .chat-sidebar-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 8px 20px;
+    padding: 14px 16px;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2);
   }
-  .chat-sidebar-title { font-weight: 700; font-size: 16px; }
+  .chat-sidebar-logo {
+    width: 28px; height: 28px;
+    background: var(--teams-purple);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+  }
+  .chat-sidebar-title { font-weight: 700; font-size: 14px; }
+
   .chat-contact {
     display: flex; align-items: center; gap: 10px;
-    padding: 10px; border-radius: 10px; margin-bottom: 4px;
+    padding: 10px 14px; cursor: default;
   }
   .chat-contact.active { background: var(--surface-2); }
   .chat-contact-avatar {
     width: 36px; height: 36px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 600;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
   }
-  .chat-contact-info { flex: 1; }
+  .chat-contact-info { flex: 1; min-width: 0; }
   .chat-contact-name { font-size: 13px; font-weight: 500; }
-  .chat-contact-preview { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .chat-contact-preview { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-unread {
     width: 18px; height: 18px; border-radius: 50%;
-    background: var(--accent);
-    color: white;
+    background: var(--accent); color: white;
     font-size: 10px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
 
   .chat-main { flex: 1; display: flex; flex-direction: column; }
-  .chat-header {
-    padding: 16px 24px;
+  .chat-topbar {
+    padding: 14px 20px;
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 12px;
+    background: var(--surface-2);
   }
-  .chat-header-name { font-weight: 600; font-size: 15px; }
-  .chat-header-status { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 6px; }
-  .chat-header-status::before {
-    content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  .chat-topbar-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
   }
+  .chat-topbar-name { font-weight: 600; font-size: 14px; }
+  .chat-topbar-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 5px; }
+  .chat-topbar-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 
   .chat-messages {
     flex: 1;
-    padding: 24px;
+    padding: 20px 24px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     overflow-y: auto;
   }
 
   .chat-msg {
-    max-width: 75%;
+    max-width: 72%;
     opacity: 0;
-    transform: translateY(12px);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(10px);
+    transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .chat-msg.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .chat-msg.ai { align-self: flex-start; }
-  .chat-msg.user { align-self: flex-end; }
+  .chat-msg.show { opacity: 1; transform: translateY(0); }
+  .chat-msg.left { align-self: flex-start; }
+  .chat-msg.right { align-self: flex-end; }
 
-  .chat-msg-bubble {
-    padding: 14px 18px;
+  .chat-msg-sender { font-size: 11px; color: var(--text-dim); margin-bottom: 5px; font-weight: 500; }
+
+  .chat-bubble {
+    padding: 12px 16px;
     border-radius: 16px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.6;
   }
-  .chat-msg.ai .chat-msg-bubble {
+  .chat-msg.left .chat-bubble {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-bottom-left-radius: 4px;
   }
-  .chat-msg.user .chat-msg-bubble {
+  .chat-msg.right .chat-bubble {
     background: var(--accent);
     color: white;
     border-bottom-right-radius: 4px;
   }
-  .chat-msg-sender {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-bottom: 6px;
-    font-weight: 500;
-  }
 
   .typing-indicator {
-    display: flex; gap: 5px; padding: 14px 18px;
+    display: flex; gap: 5px; padding: 12px 16px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -391,164 +244,149 @@
   }
 
   .chat-input-bar {
-    padding: 16px 24px;
+    padding: 14px 20px;
     border-top: 1px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
   }
   .chat-input {
     flex: 1; background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 16px;
-    color: var(--text);
-    font-size: 14px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-dim);
+    font-size: 13px;
     font-family: 'DM Sans', sans-serif;
   }
+  .chat-input.typing { color: var(--text); }
 
-  .confluence-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    margin-top: 10px;
-  }
-  .confluence-card-header {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 8px;
-  }
-  .confluence-icon {
-    width: 22px; height: 22px;
-    background: var(--confluence-blue);
-    border-radius: 5px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700;
-  }
-  .confluence-card-title {
-    font-size: 13px; font-weight: 600;
-    color: #74b9ff;
-  }
-  .confluence-card-meta {
-    font-size: 11px; color: var(--text-dim);
-  }
-
-  /* ── Scene 4: Knowledge Captured ── */
-  .capture-scene {
+  /* ── Scene 4: KB Approval ── */
+  .kb-approval-scene {
     background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
     height: 100%;
     flex-direction: column;
-    gap: 32px;
+    gap: 0;
   }
 
-  .capture-card {
+  .kb-scene-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .kb-scene-label.show { opacity: 1; }
+
+  .kb-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    width: 560px;
-    padding: 32px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    width: 520px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    overflow: hidden;
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(24px) scale(0.97);
     transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .capture-card.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .kb-card.show { opacity: 1; transform: translateY(0) scale(1); }
 
-  .capture-icon {
-    width: 56px; height: 56px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--green), #55efc4);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px;
-    margin-bottom: 20px;
-    box-shadow: 0 0 30px var(--green-glow);
-  }
-  .capture-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-  .capture-subtitle { font-size: 14px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.5; }
-
-  .capture-stats {
-    display: flex; gap: 20px;
-  }
-  .capture-stat {
-    flex: 1;
+  .kb-card-header {
     background: var(--surface-2);
-    border-radius: 12px;
-    padding: 16px;
-    text-align: center;
-  }
-  .capture-stat-number {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--green);
-  }
-  .capture-stat-label {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .capture-flow {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    opacity: 0;
-    transition: all 0.6s ease 0.4s;
-  }
-  .capture-flow.show { opacity: 1; }
-
-  .flow-node {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
     padding: 14px 20px;
-    font-size: 13px;
-    font-weight: 500;
-    display: flex; align-items: center; gap: 8px;
-    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
   }
-  .flow-node-icon {
-    width: 28px; height: 28px;
-    border-radius: 7px;
+  .kb-agent-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
+    font-size: 14px;
   }
-  .flow-arrow {
-    color: var(--accent);
-    font-size: 20px;
-    opacity: 0.6;
+  .kb-agent-name { font-size: 13px; font-weight: 600; }
+  .kb-agent-time { font-size: 11px; color: var(--text-dim); margin-left: auto; }
+
+  .kb-card-body { padding: 20px; }
+  .kb-card-message {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 18px;
   }
 
-  /* ── Progress Bar ── */
-  .progress-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--green));
-    transition: width 0.5s ease;
-    z-index: 100;
+  .kb-items-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-dim); margin-bottom: 10px;
   }
-
-  /* ── Scene Label ── */
-  .scene-label {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    font-weight: 600;
+  .kb-items {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 0;
+    margin-bottom: 18px;
+  }
+  .kb-item {
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 8px;
     color: var(--text-dim);
-    letter-spacing: 2px;
-    text-transform: uppercase;
+  }
+  .kb-item:last-child { border-bottom: none; }
+  .kb-item-icon { flex-shrink: 0; margin-top: 1px; }
+
+  .kb-actions {
+    display: flex; gap: 10px;
+    transition: all 0.4s ease;
+  }
+  .kb-actions.hidden { opacity: 0; pointer-events: none; }
+  .kb-btn {
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .kb-btn-primary { background: var(--accent); color: white; }
+  .kb-btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+  .kb-success {
+    padding: 18px 20px;
+    background: rgba(0,184,148,0.08);
+    border-top: 1px solid rgba(0,184,148,0.2);
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px;
     opacity: 0;
     transition: opacity 0.5s ease;
-    z-index: 100;
+  }
+  .kb-success.show { opacity: 1; }
+  .kb-success-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(0,184,148,0.15);
+    color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .kb-success-text { color: var(--text-dim); line-height: 1.5; }
+  .kb-success-text strong { color: var(--text); }
+
+  /* ── Shared ── */
+  .progress-bar {
+    position: fixed; bottom: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s ease; z-index: 100;
+  }
+  .scene-label {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px; font-weight: 600; color: var(--text-dim);
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.5s ease; z-index: 100;
   }
   .scene-label.show { opacity: 1; }
   .back-link {
@@ -558,37 +396,20 @@
     transition: color 0.2s ease;
   }
   .back-link:hover { color: var(--text); }
-
-  /* ── Navigation Controls ── */
   .nav-controls {
-    position: fixed;
-    bottom: 28px;
-    left: 50%;
+    position: fixed; bottom: 28px; left: 50%;
     transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex; align-items: center; gap: 12px;
     z-index: 100;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   }
   .nav-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 18px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
   }
   .nav-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
   .nav-btn:disabled { opacity: 0.3; cursor: default; }
@@ -613,7 +434,7 @@
       <div class="jira-topbar">
         <div class="jira-logo">J</div>
         <div class="jira-topbar-title">Jira Software</div>
-        <div class="jira-topbar-path">Platform Team / Sprint 24</div>
+        <div class="jira-topbar-path">Platform Team / Sprint 27</div>
       </div>
       <div class="jira-content">
         <div class="jira-sidebar">
@@ -627,81 +448,50 @@
         </div>
         <div class="jira-main">
           <div class="jira-ticket-header">
-            <div class="jira-ticket-key">PLAT-1847</div>
-            <div class="jira-ticket-title">Implement API rate limiting middleware</div>
+            <div class="jira-ticket-key">PLAT-2104</div>
+            <div class="jira-ticket-title">Migrate event streaming to Kafka SaaS</div>
           </div>
           <div class="jira-ticket-meta">
             <div class="jira-meta-item"><span class="jira-status">In Progress</span></div>
             <div class="jira-meta-item">Assignee: <strong>Sarah Chen</strong></div>
-            <div class="jira-meta-item">Sprint 24</div>
-            <div class="jira-meta-item">Story Points: 8</div>
+            <div class="jira-meta-item">Sprint 27</div>
+            <div class="jira-meta-item">Story Points: 13</div>
           </div>
           <div class="jira-desc-label">Description</div>
           <div class="jira-desc">
-            Implement a rate limiting middleware for our public-facing APIs. The solution needs to support <code>sliding window</code> counters with configurable thresholds per endpoint. Must integrate with our existing Redis cluster for distributed state management.<br><br>
-            Requirements:<br>
-            — Support per-user and per-IP rate limits<br>
-            — Configurable via environment variables<br>
-            — Return standard <code>429 Too Many Requests</code> with <code>Retry-After</code> header<br>
-            — Dashboard metrics via Prometheus
+            We're moving from our self-hosted message queue to a managed Kafka SaaS platform (Confluent Cloud). The goal is to reduce the operational burden on our team and improve reliability for downstream services.<br><br>
+            The platform team needs to:<br>
+            — Connect existing services to the new Kafka SaaS environment<br>
+            — Make sure the team knows how to work with the new setup<br>
+            — Document any decisions for other teams who will follow<br><br>
+            This is the first time the platform team is doing this migration, so finding people who've done it before would be valuable.
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 2: Teams Notification -->
+  <!-- SCENE 2: Agent-Human Teams Chat -->
   <div class="scene" id="scene2">
-    <div class="teams-scene">
-      <div class="teams-notification" id="teamsNotif">
-        <div class="teams-notif-header">
-          <div class="teams-icon">T</div>
-          <div class="teams-notif-header-text">Microsoft Teams — New Message</div>
-        </div>
-        <div class="teams-notif-body">
-          <div class="teams-notif-sender">
-            <div class="ai-avatar ai-avatar-pulse">🧠</div>
-            <div>
-              <div class="sender-name">Knowledge Assistant</div>
-              <div class="sender-tag">AI Agent</div>
-            </div>
-            <div class="sender-time">Just now</div>
-          </div>
-          <div class="teams-message">
-            Hey Sarah! 👋 I noticed you're working on <span class="highlight">API rate limiting</span> in <span class="ref">PLAT-1847</span>.<br><br>
-            The <span class="highlight">Commerce team</span> built a similar solution 3 months ago using a sliding window pattern with Redis. Their approach reduced API abuse by 94%.<br><br>
-            Want me to share their implementation details?
-          </div>
-          <div class="teams-actions">
-            <button class="teams-btn teams-btn-primary">Yes, show me →</button>
-            <button class="teams-btn teams-btn-secondary">Remind me later</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCENE 3: Chat Interaction -->
-  <div class="scene" id="scene3">
     <div class="chat-scene">
       <div class="chat-sidebar">
         <div class="chat-sidebar-header">
-          <div class="ai-avatar" style="width:32px;height:32px;font-size:14px;">🧠</div>
-          <div class="chat-sidebar-title">Teams Chat</div>
+          <div class="chat-sidebar-logo">T</div>
+          <div class="chat-sidebar-title">Teams</div>
         </div>
         <div class="chat-contact active">
           <div class="chat-contact-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe); color: white;">🧠</div>
           <div class="chat-contact-info">
             <div class="chat-contact-name">Knowledge Assistant</div>
-            <div class="chat-contact-preview">Typing...</div>
+            <div class="chat-contact-preview">I noticed something...</div>
           </div>
-          <div class="chat-unread">2</div>
+          <div class="chat-unread">1</div>
         </div>
         <div class="chat-contact">
-          <div class="chat-contact-avatar" style="background: #2d3436; color: white;">MK</div>
+          <div class="chat-contact-avatar" style="background: #2d6a4f; color: white;">MP</div>
           <div class="chat-contact-info">
-            <div class="chat-contact-name">Mike Kumar</div>
-            <div class="chat-contact-preview">PR looks good 👍</div>
+            <div class="chat-contact-name">Maya Patel</div>
+            <div class="chat-contact-preview">Happy to help 👋</div>
           </div>
         </div>
         <div class="chat-contact">
@@ -713,65 +503,108 @@
         </div>
       </div>
       <div class="chat-main">
-        <div class="chat-header">
-          <div class="ai-avatar" style="width:34px;height:34px;font-size:14px;">🧠</div>
+        <div class="chat-topbar">
+          <div class="chat-topbar-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe); color: white; font-size: 16px;">🧠</div>
           <div>
-            <div class="chat-header-name">Knowledge Assistant</div>
-            <div class="chat-header-status">Online</div>
+            <div class="chat-topbar-name">Knowledge Assistant</div>
+            <div class="chat-topbar-status">Online</div>
           </div>
         </div>
-        <div class="chat-messages" id="chatMessages">
-          <!-- Messages injected by JS -->
-        </div>
+        <div class="chat-messages" id="chatMessages2"></div>
         <div class="chat-input-bar">
-          <div class="chat-input" id="chatInput">Type a message...</div>
+          <div class="chat-input" id="chatInput2">Type a message...</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 4: Knowledge Captured -->
-  <div class="scene" id="scene4">
-    <div class="capture-scene">
-      <div class="capture-flow" id="captureFlow">
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: var(--jira-blue); color: white;">J</div>
-          Jira detects task
+  <!-- SCENE 3: Human-to-Human Teams Chat -->
+  <div class="scene" id="scene3">
+    <div class="chat-scene">
+      <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+          <div class="chat-sidebar-logo">T</div>
+          <div class="chat-sidebar-title">Teams</div>
         </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: var(--accent); color: white;">🧠</div>
-          AI matches knowledge
+        <div class="chat-contact">
+          <div class="chat-contact-avatar" style="background: linear-gradient(135deg, var(--accent), #a29bfe); color: white;">🧠</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Knowledge Assistant</div>
+            <div class="chat-contact-preview">Done! I've set it up 👍</div>
+          </div>
         </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: var(--teams-purple); color: white;">T</div>
-          Proactive outreach
+        <div class="chat-contact active">
+          <div class="chat-contact-avatar" style="background: #2d6a4f; color: white;">MP</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Maya Patel</div>
+            <div class="chat-contact-preview">Happy to share what we learned</div>
+          </div>
+          <div class="chat-unread">3</div>
         </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-node">
-          <div class="flow-node-icon" style="background: var(--green); color: white;">✓</div>
-          Knowledge grows
+        <div class="chat-contact">
+          <div class="chat-contact-avatar" style="background: #636e72; color: white;">JL</div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name">Jenny Liu</div>
+            <div class="chat-contact-preview">Stand-up at 10?</div>
+          </div>
         </div>
       </div>
-      <div class="capture-card" id="captureCard">
-        <div class="capture-icon">✓</div>
-        <div class="capture-title">Knowledge Captured & Reused</div>
-        <div class="capture-subtitle">
-          Sarah saved ~3 days of implementation time by reusing the Commerce team's rate limiting pattern. The interaction is now part of the knowledge base for future teams.
+      <div class="chat-main">
+        <div class="chat-topbar">
+          <div class="chat-topbar-avatar" style="background: #2d6a4f; color: white; font-size: 13px;">MP</div>
+          <div>
+            <div class="chat-topbar-name">Maya Patel</div>
+            <div class="chat-topbar-status">Online · Payments Team</div>
+          </div>
         </div>
-        <div class="capture-stats">
-          <div class="capture-stat">
-            <div class="capture-stat-number">3d</div>
-            <div class="capture-stat-label">Time Saved</div>
+        <div class="chat-messages" id="chatMessages3"></div>
+        <div class="chat-input-bar">
+          <div class="chat-input" id="chatInput3">Type a message...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: KB Approval -->
+  <div class="scene" id="scene4">
+    <div class="kb-approval-scene">
+      <div class="kb-scene-label" id="kbSceneLabel">Knowledge Assistant · Teams</div>
+      <div class="kb-card" id="kbCard">
+        <div class="kb-card-header">
+          <div class="kb-agent-avatar">🧠</div>
+          <div>
+            <div class="kb-agent-name">Knowledge Assistant</div>
           </div>
-          <div class="capture-stat">
-            <div class="capture-stat-number">94%</div>
-            <div class="capture-stat-label">Solution Reuse</div>
+          <div class="kb-agent-time">Just now</div>
+        </div>
+        <div class="kb-card-body">
+          <div class="kb-card-message">
+            I was following along your chat with Maya. It looks like some really useful things came up — want me to save the key takeaways to the team's knowledge base so they're easy to find later?
           </div>
-          <div class="capture-stat">
-            <div class="capture-stat-number">+1</div>
-            <div class="capture-stat-label">KB Article</div>
+          <div class="kb-items-label">What I'd save</div>
+          <div class="kb-items">
+            <div class="kb-item">
+              <span class="kb-item-icon">🔧</span>
+              Connection config is the tricky part — allow more time than expected
+            </div>
+            <div class="kb-item">
+              <span class="kb-item-icon">👥</span>
+              Have the team complete the intro training before getting started — saves a lot of repeated questions
+            </div>
+            <div class="kb-item">
+              <span class="kb-item-icon">📎</span>
+              Maya's setup guide from the Payments team migration (Q3)
+            </div>
+          </div>
+          <div class="kb-actions" id="kbActions">
+            <button class="kb-btn kb-btn-primary">Add to team's knowledge base</button>
+            <button class="kb-btn kb-btn-secondary">Not now</button>
+          </div>
+        </div>
+        <div class="kb-success" id="kbSuccess">
+          <div class="kb-success-icon">✓</div>
+          <div class="kb-success-text">
+            <strong>Saved to the team's knowledge base.</strong> These insights will be surfaced automatically when relevant work comes up — for anyone on the team.
           </div>
         </div>
       </div>
@@ -796,41 +629,66 @@
 <script>
   const scenes = ['scene1', 'scene2', 'scene3', 'scene4'];
   const labels = [
-    'Scene 1 — Employee works on a Jira ticket',
-    'Scene 2 — AI Assistant proactively reaches out',
-    'Scene 3 — Interactive knowledge exchange',
-    'Scene 4 — Knowledge captured & reused'
+    'Scene 1 — Task kicked off: Kafka SaaS migration',
+    'Scene 2 — Agent notices and reaches out over Teams',
+    'Scene 3 — Human-to-human knowledge sharing',
+    'Scene 4 — Agent asks to save insights to team knowledge base'
   ];
 
-  const chatScript = [
+  // Scene 2: Agent → Sarah
+  const agentChatScript = [
     {
-      type: 'ai',
-      sender: 'Knowledge Assistant',
-      html: `Great! Here's what the Commerce team built for <strong style="color:#00b894">COMM-1203</strong>:<br><br>They used a <strong>sliding window counter</strong> with Redis sorted sets. Each request adds a timestamped entry, and they prune expired entries on each check.<br><br><div class="confluence-card"><div class="confluence-card-header"><div class="confluence-icon">C</div><div><div class="confluence-card-title">API Rate Limiting — Architecture Decision Record</div><div class="confluence-card-meta">Commerce Team · Confluence · Updated 3 months ago</div></div></div></div>`,
-      delay: 800
+      type: 'agent',
+      html: `Hey Sarah 👋 I noticed the team just kicked off the Kafka SaaS migration. The Payments team went through the exact same thing last quarter — Maya Patel led it. Want me to connect you two?`,
+      delay: 420
     },
     {
-      type: 'user',
-      html: `This is exactly what I need! Did they handle distributed state across multiple pods?`,
-      delay: 2500
+      type: 'sarah',
+      text: `Yes please — would save us a lot of guesswork`,
+      delay: 1540
     },
-    { type: 'typing', delay: 1500 },
+    { type: 'typing', delay: 700 },
     {
-      type: 'ai',
-      sender: 'Knowledge Assistant',
-      html: `Yes! They used Redis Cluster with <strong>hash-based key distribution</strong>. I don't have the full pod-sync details in my knowledge base though.<br><br>Let me connect you with <strong style="color:#fdcb6e">Alex Rivera</strong> from Commerce — he was the tech lead on that implementation. I've pinged him and he's available now.`,
-      delay: 800
+      type: 'agent',
+      html: `Done! I've set up a DM between you and Maya. She's usually quick to respond 😊`,
+      delay: 840
+    }
+  ];
+
+  // Scene 3: Sarah ↔ Maya (human-to-human)
+  const humanChatScript = [
+    {
+      type: 'maya',
+      html: `Hey Sarah! Heard you're starting the Kafka SaaS setup — we went through that in Q3. Happy to share what we learned 🙂`,
+      delay: 210
     },
     {
-      type: 'ai',
-      sender: 'Knowledge Assistant',
-      html: `<div style="background: rgba(108,92,231,0.1); border-radius: 10px; padding: 12px; border-left: 3px solid var(--accent); font-size: 13px;">💡 <strong>After your conversation with Alex, I'll capture the key takeaways so future teams won't need to ask again.</strong></div>`,
-      delay: 1800
+      type: 'sarah',
+      text: `That would be so helpful. We mainly want to avoid the same walls you hit.`,
+      delay: 700
+    },
+    { type: 'typing', delay: 350 },
+    {
+      type: 'maya',
+      html: `The biggest surprise was the connection config — it took way longer than we expected. I'll drop our setup guide here, it should cut your time down a lot.`,
+      delay: 350
+    },
+    {
+      type: 'sarah',
+      text: `Amazing, thank you! Any other gotchas we should know about?`,
+      delay: 770
+    },
+    { type: 'typing', delay: 420 },
+    {
+      type: 'maya',
+      html: `Just the team onboarding — make sure everyone does the short intro training before getting started. We skipped it and spent weeks answering the same questions 😅`,
+      delay: 350
     }
   ];
 
   let currentScene = 0;
   let animating = false;
+  let skipRequested = false;
   const sceneLabel = document.getElementById('sceneLabel');
   const progressBar = document.getElementById('progressBar');
   const prevBtn = document.getElementById('prevBtn');
@@ -841,8 +699,8 @@
 
   function updateNav() {
     prevBtn.disabled = currentScene === 0 || animating;
-    nextBtn.disabled = animating;
-    nextBtn.textContent = currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →';
+    nextBtn.disabled = false;
+    nextBtn.textContent = animating ? '⏩ Skip' : (currentScene === scenes.length - 1 ? '↻ Replay' : 'Next →');
     navLabel.textContent = (currentScene + 1) + ' / ' + scenes.length;
     for (let i = 0; i < scenes.length; i++) {
       const dot = document.getElementById('dot' + i);
@@ -859,55 +717,89 @@
     setProgress(((index + 1) / scenes.length) * 100);
   }
 
-  async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-  async function typeText(el, text, speed = 35) {
-    el.textContent = '';
-    for (let char of text) { el.textContent += char; await sleep(speed); }
+  async function sleep(ms) {
+    if (skipRequested) return;
+    return new Promise(r => setTimeout(r, ms));
   }
 
-  async function runChatScene() {
-    const container = document.getElementById('chatMessages');
+  async function typeIntoInput(inputEl, text, speed = 22) {
+    inputEl.classList.add('typing');
+    if (skipRequested) {
+      inputEl.textContent = text;
+    } else {
+      inputEl.textContent = '';
+      for (const char of text) {
+        inputEl.textContent += char;
+        await sleep(speed);
+        if (skipRequested) { inputEl.textContent = text; break; }
+      }
+    }
+    await sleep(speed * 9);
+    inputEl.textContent = 'Type a message...';
+    inputEl.classList.remove('typing');
+  }
+
+  async function runChat(containerId, inputId, script, typingMs = 980, charSpeed = 22) {
+    const container = document.getElementById(containerId);
+    const inputEl = document.getElementById(inputId);
     container.innerHTML = '';
-    for (const msg of chatScript) {
+
+    for (const msg of script) {
       await sleep(msg.delay);
+
       if (msg.type === 'typing') {
-        const typing = document.createElement('div');
-        typing.className = 'chat-msg ai';
-        typing.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
-        typing.classList.add('show');
-        container.appendChild(typing);
+        const el = document.createElement('div');
+        el.className = 'chat-msg left show';
+        el.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+        container.appendChild(el);
         container.scrollTop = container.scrollHeight;
-        await sleep(1500);
-        container.removeChild(typing);
+        await sleep(typingMs);
+        container.removeChild(el);
         continue;
       }
-      const div = document.createElement('div');
-      div.className = `chat-msg ${msg.type}`;
-      if (msg.type === 'ai') {
-        div.innerHTML = `<div class="chat-msg-sender">${msg.sender}</div><div class="chat-msg-bubble">${msg.html}</div>`;
-      } else if (msg.type === 'user') {
-        const inputEl = document.getElementById('chatInput');
-        await typeText(inputEl, msg.html.replace(/<[^>]*>/g, ''), 30);
-        await sleep(400);
-        inputEl.textContent = 'Type a message...';
-        div.innerHTML = `<div class="chat-msg-bubble">${msg.html}</div>`;
+
+      const isRight = msg.type === 'sarah';
+
+      if (isRight) {
+        await typeIntoInput(inputEl, msg.text, charSpeed);
       }
+
+      const div = document.createElement('div');
+      div.className = `chat-msg ${isRight ? 'right' : 'left'}`;
+
+      let senderLabel = '';
+      if (msg.type === 'agent') senderLabel = 'Knowledge Assistant';
+      else if (msg.type === 'maya') senderLabel = 'Maya Patel';
+
+      const bubbleContent = msg.type === 'sarah' ? msg.text : msg.html;
+
+      div.innerHTML = `
+        ${senderLabel ? `<div class="chat-msg-sender">${senderLabel}</div>` : ''}
+        <div class="chat-bubble">${bubbleContent}</div>
+      `;
+
       container.appendChild(div);
-      await sleep(50);
+      await sleep(30);
       div.classList.add('show');
       container.scrollTop = container.scrollHeight;
     }
   }
 
   function resetAllAnimations() {
-    document.getElementById('teamsNotif').classList.remove('show');
-    document.getElementById('captureFlow').classList.remove('show');
-    document.getElementById('captureCard').classList.remove('show');
-    document.getElementById('chatMessages').innerHTML = '';
+    document.getElementById('chatMessages2').innerHTML = '';
+    document.getElementById('chatMessages3').innerHTML = '';
+    document.getElementById('chatInput2').textContent = 'Type a message...';
+    document.getElementById('chatInput2').classList.remove('typing');
+    document.getElementById('chatInput3').textContent = 'Type a message...';
+    document.getElementById('chatInput3').classList.remove('typing');
+    document.getElementById('kbSceneLabel').classList.remove('show');
+    document.getElementById('kbCard').classList.remove('show');
+    document.getElementById('kbActions').classList.remove('hidden');
+    document.getElementById('kbSuccess').classList.remove('show');
   }
 
   async function animateScene(index) {
+    skipRequested = false;
     animating = true;
     updateNav();
 
@@ -915,18 +807,23 @@
       showScene(0);
     } else if (index === 1) {
       showScene(1);
-      await sleep(600);
-      document.getElementById('teamsNotif').classList.add('show');
+      await sleep(280);
+      await runChat('chatMessages2', 'chatInput2', agentChatScript);
     } else if (index === 2) {
       showScene(2);
-      await sleep(500);
-      await runChatScene();
+      await sleep(280);
+      await runChat('chatMessages3', 'chatInput3', humanChatScript, 490, 11);
     } else if (index === 3) {
       showScene(3);
-      await sleep(400);
-      document.getElementById('captureFlow').classList.add('show');
-      await sleep(800);
-      document.getElementById('captureCard').classList.add('show');
+      await sleep(280);
+      document.getElementById('kbSceneLabel').classList.add('show');
+      await sleep(280);
+      document.getElementById('kbCard').classList.add('show');
+      await sleep(2100);
+      // Auto-approve to complete the animation story
+      document.getElementById('kbActions').classList.add('hidden');
+      await sleep(210);
+      document.getElementById('kbSuccess').classList.add('show');
     }
 
     animating = false;
@@ -941,7 +838,7 @@
   }
 
   async function goToNext() {
-    if (animating) return;
+    if (animating) { skipRequested = true; return; }
     if (currentScene === scenes.length - 1) {
       resetAllAnimations(); currentScene = 0; await animateScene(0); return;
     }
